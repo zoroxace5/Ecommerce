@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | ShopEx</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Page-specific styles ── */
+    .auth-page { background: var(--off-white); }
+
+    .auth-logo {
+      display: block;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--amazon-dark);
+      margin: 24px auto 16px;
+      text-decoration: none;
+      letter-spacing: -1px;
+    }
+    .auth-logo span { color: var(--amazon-orange); }
+
+    .auth-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-box h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text-main);
+    }
+
+    /* Tab toggle */
+    .auth-tabs {
+      display: flex;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-sub);
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all .2s;
+    }
+    .auth-tab.active {
+      color: var(--amazon-orange);
+      border-bottom-color: var(--amazon-orange);
+    }
+
+    /* Form panels */
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+
+    /* Password strength */
+    .strength-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--gray-light);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .strength-fill {
+      height: 100%;
+      border-radius: 2px;
+      width: 0;
+      transition: width .3s, background .3s;
+    }
+    .strength-label { font-size: 11px; color: var(--text-sub); margin-top: 3px; }
+
+    /* Password toggle eye */
+    .input-eye-wrap { position: relative; }
+    .input-eye-wrap .form-input { padding-right: 36px; }
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--gray-dark);
+      padding: 0;
+      line-height: 1;
+    }
+
+    /* Agreement text */
+    .agree-text {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .agree-text a { color: var(--amazon-link); }
+
+    /* Social divider */
+    .social-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .social-divider::before,
+    .social-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Bottom links */
+    .auth-links-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-top: 14px;
+    }
+    .auth-links-row a { color: var(--amazon-link); }
+
+    /* Footer strip */
+    .auth-footer-strip {
+      margin-top: 24px;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-sub);
+      max-width: 380px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .auth-footer-strip a { color: var(--amazon-link); margin: 0 6px; }
+
+    /* Error banner */
+    .error-banner {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-left: 4px solid #dc3545;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #721c24;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .error-banner.show { display: flex; }
+
+    /* Bottom page footer */
+    .page-footer-bottom {
+      background: var(--amazon-dark);
+      color: var(--gray-mid);
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      margin-top: 40px;
+    }
+    .page-footer-bottom a { color: var(--gray-mid); margin: 0 8px; }
+    .page-footer-bottom a:hover { color: white; }
+
+    /* OTP / verification note */
+    .verify-note {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #155724;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .verify-note.show { display: block; }
+
+    /* Floating label animation */
+    .float-group {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .float-group .form-input {
+      padding-top: 18px;
+      padding-bottom: 6px;
+      height: 50px;
+    }
+    .float-group label {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-sub);
+      pointer-events: none;
+      transition: all .2s;
+      background: white;
+      padding: 0 2px;
+    }
+    .float-group .form-input:focus ~ label,
+    .float-group .form-input:not(:placeholder-shown) ~ label {
+      top: 10px;
+      font-size: 11px;
+      color: var(--amazon-orange);
+      transform: none;
+    }
+  </style>
+</head>
+<body class="auth-page">
+
+  <!-- ── LOGO ── -->
+  <a href="index.html" class="auth-logo">Shop<span>Ex</span></a>
+
+  <!-- ── AUTH BOX ── -->
+  <div class="auth-box">
+
+    <!-- Tab Toggle -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab"        id="tab-register" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- ═══ LOGIN PANEL ═══ -->
+    <div class="auth-panel active" id="panel-login">
+      <div class="error-banner" id="login-error">
+        <span>⚠️</span><span id="login-error-msg"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email address</label>
+        <input class="form-input" type="email" id="login-email"
+               placeholder="you@example.com" autocomplete="email" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <div class="input-eye-wrap">
+          <input class="form-input" type="password" id="login-password"
+                 placeholder="At least 6 characters" autocomplete="current-password" />
+          <button class="eye-btn" onclick="toggleEye('login-password', this)" type="button">👁️</button>
+        </div>
+      </div>
+
+      <div class="agree-text">
+        By signing in, you agree to ShopEx's
+        <a href="#">Conditions of Use</a> and <a href="#">Privacy Notice</a>.
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg" id="login-btn" onclick="doLogin()">
+        Sign In
+      </button>
+
+      <div class="auth-links-row">
+        <a href="#">Forgot password?</a>
+        <a href="#" onclick="switchTab('register'); return false;">New customer?</a>
+      </div>
+    </div>
+
+    <!-- ═══ REGISTER PANEL ═══ -->
+    <div class="auth-panel" id="panel-register">
+      <div class="error-banner" id="reg-error">
+        <span>⚠️</span><span id="reg-error-msg"></span>
+      </div>
+      <div class="verify-note" id="reg-success">
+        ✅ Account created! Signing you in…
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-name">Your name</label>
+        <input class="form-input" type="text" id="reg-name"
+               placeholder="First and last name" autocomplete="name" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-email">Email address</label>
+        <input class="form-input" type="email" id="reg-email"
+               placeholder="you@example.com" autocomplete="email" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-password">Password</label>
+        <div class="input-eye-wrap">
+          <input class="form-input" type="password" id="reg-password"
+                 placeholder="At least 6 characters"
+                 oninput="checkStrength(this.value)"
+                 autocomplete="new-password" />
+          <button class="eye-btn" onclick="toggleEye('reg-password', this)" type="button">👁️</button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+        <div class="strength-label" id="strength-label"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-confirm">Re-enter password</label>
+        <div class="input-eye-wrap">
+          <input class="form-input" type="password" id="reg-confirm"
+                 placeholder="Re-enter password" autocomplete="new-password" />
+          <button class="eye-btn" onclick="toggleEye('reg-confirm', this)" type="button">👁️</button>
+        </div>
+        <div class="form-error hidden" id="match-error">Passwords do not match</div>
+      </div>
+
+      <div class="agree-text">
+        By creating an account, you agree to ShopEx's
+        <a href="#">Conditions of Use</a> and <a href="#">Privacy Notice</a>.
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg" id="reg-btn" onclick="doRegister()">
+        Create your ShopEx account
+      </button>
+
+      <div style="text-align:center;margin-top:14px;font-size:13px">
+        Already have an account?
+        <a href="#" onclick="switchTab('login'); return false;">Sign In</a>
+      </div>
+    </div>
+
+  </div><!-- /.auth-box -->
+
+  <!-- ── FOOTER STRIP ── -->
+  <div class="auth-footer-strip">
+    <a href="#">Conditions of Use</a>
+    <a href="#">Privacy Notice</a>
+    <a href="#">Help</a>
+    <br><br>
+    <span>© 2025 ShopEx. All rights reserved.</span>
+    <br><br>
+    Admin?  <a href="admin-login.html">Sign in here →</a>
+  </div>
+
+  <!-- ── PAGE FOOTER ── -->
+  <div class="page-footer-bottom">
+    <a href="#">Conditions of Use</a>
+    <a href="#">Privacy Notice</a>
+    <a href="#">Help</a>
+    <p style="margin-top:8px">© 2025 ShopEx.com, Inc. or its affiliates</p>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+  <script>
+    // ── On load: redirect if already logged in ──
+    window.addEventListener('DOMContentLoaded', () => {
+      Guards.redirectIfLoggedIn();
+    });
+
+    // ── Tab switching ──
+    function switchTab(tab) {
+      document.getElementById('tab-login').classList.toggle('active',    tab === 'login');
+      document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+      document.getElementById('panel-login').classList.toggle('active',    tab === 'login');
+      document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+      clearErrors();
+    }
+
+    function clearErrors() {
+      document.getElementById('login-error').classList.remove('show');
+      document.getElementById('reg-error').classList.remove('show');
+      document.getElementById('reg-success').classList.remove('show');
+      document.getElementById('match-error').classList.add('hidden');
+    }
+
+    function showError(panelId, msg) {
+      const banner = document.getElementById(panelId + '-error');
+      document.getElementById(panelId + '-error-msg').textContent = msg;
+      banner.classList.add('show');
+    }
+
+    // ── Password eye toggle ──
+    function toggleEye(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+      }
+    }
+
+    // ── Password strength meter ──
+    function checkStrength(val) {
+      const fill  = document.getElementById('strength-fill');
+      const label = document.getElementById('strength-label');
+      let score = 0;
+      if (val.length >= 6)                      score++;
+      if (val.length >= 10)                     score++;
+      if (/[A-Z]/.test(val))                    score++;
+      if (/[0-9]/.test(val))                    score++;
+      if (/[^A-Za-z0-9]/.test(val))             score++;
+
+      const levels = [
+        { pct: '0%',   color: '',                label: '' },
+        { pct: '25%',  color: '#dc3545',         label: '🔴 Weak' },
+        { pct: '50%',  color: '#fd7e14',         label: '🟠 Fair' },
+        { pct: '75%',  color: '#ffc107',         label: '🟡 Good' },
+        { pct: '90%',  color: '#28a745',         label: '🟢 Strong' },
+        { pct: '100%', color: '#155724',         label: '💚 Very Strong' },
+      ];
+      const lvl = levels[Math.min(score, 5)];
+      fill.style.width      = lvl.pct;
+      fill.style.background = lvl.color;
+      label.textContent     = lvl.label;
+    }
+
+    // ── Validate password match ──
+    document.addEventListener('DOMContentLoaded', () => {
+      const confirm = document.getElementById('reg-confirm');
+      if (confirm) {
+        confirm.addEventListener('input', () => {
+          const pw  = document.getElementById('reg-password').value;
+          const err = document.getElementById('match-error');
+          err.classList.toggle('hidden', pw === confirm.value || !confirm.value);
+        });
+      }
+    });
+
+    // ── LOGIN ──
+    async function doLogin() {
+      clearErrors();
+      const email    = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (!email)    { showError('login', 'Please enter your email address'); return; }
+      if (!password) { showError('login', 'Please enter your password'); return; }
+      if (!email.includes('@')) { showError('login', 'Enter a valid email address'); return; }
+
+      const btn = document.getElementById('login-btn');
+      btn.textContent = 'Signing in…';
+      btn.disabled    = true;
+
+      try {
+        await AuthFlow.loginCustomer(email, password);
+        UI.toast('Welcome back! 🎉', 'success');
+
+        // Redirect to intended page or home
+        const redirect = Auth.getRedirect();
+        Auth.clearRedirect();
+        setTimeout(() => {
+          location.href = redirect || 'index.html';
+        }, 600);
+      } catch (e) {
+        const msg = friendlyError(e.message);
+        showError('login', msg);
+        btn.textContent = 'Sign In';
+        btn.disabled    = false;
+      }
+    }
+
+    // ── REGISTER ──
+    async function doRegister() {
+      clearErrors();
+      const name     = document.getElementById('reg-name').value.trim();
+      const email    = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirm  = document.getElementById('reg-confirm').value;
+
+      if (!name)              { showError('reg', 'Please enter your name'); return; }
+      if (!email)             { showError('reg', 'Please enter your email address'); return; }
+      if (!email.includes('@')){ showError('reg', 'Enter a valid email address'); return; }
+      if (password.length < 6){ showError('reg', 'Password must be at least 6 characters'); return; }
+      if (password !== confirm){ showError('reg', 'Passwords do not match'); return; }
+
+      const btn = document.getElementById('reg-btn');
+      btn.textContent = 'Creating account…';
+      btn.disabled    = true;
+
+      try {
+        await AuthFlow.register(name, email, password);
+        document.getElementById('reg-success').classList.add('show');
+        UI.toast('Account created! Welcome to ShopEx 🎉', 'success');
+
+        const redirect = Auth.getRedirect();
+        Auth.clearRedirect();
+        setTimeout(() => {
+          location.href = redirect || 'index.html';
+        }, 1000);
+      } catch (e) {
+        const msg = friendlyError(e.message);
+        showError('reg', msg);
+        btn.textContent = 'Create your ShopEx account';
+        btn.disabled    = false;
+      }
+    }
+
+    // ── Enter key support ──
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const loginActive = document.getElementById('panel-login').classList.contains('active');
+      if (loginActive) doLogin();
+      else             doRegister();
+    });
+
+    // ── Friendly Firebase error messages ──
+    function friendlyError(msg) {
+      if (!msg) return 'Something went wrong. Please try again.';
+      if (msg.includes('EMAIL_EXISTS'))           return 'An account with this email already exists.';
+      if (msg.includes('INVALID_PASSWORD'))       return 'Incorrect password. Please try again.';
+      if (msg.includes('EMAIL_NOT_FOUND'))        return 'No account found with this email.';
+      if (msg.includes('INVALID_LOGIN_CREDENTIALS')) return 'Invalid email or password.';
+      if (msg.includes('WEAK_PASSWORD'))          return 'Password is too weak. Use at least 6 characters.';
+      if (msg.includes('TOO_MANY_ATTEMPTS'))      return 'Too many failed attempts. Please try again later.';
+      if (msg.includes('INVALID_EMAIL'))          return 'Please enter a valid email address.';
+      if (msg.includes('USER_DISABLED'))          return 'This account has been disabled. Contact support.';
+      if (msg.includes('Use the admin'))          return 'Please use the admin login page.';
+      if (msg.includes('disabled'))               return 'Your account has been disabled. Contact support.';
+      return msg;
+    }
+  </script>
+</body>
+</html>

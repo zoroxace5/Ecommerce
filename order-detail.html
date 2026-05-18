@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Details | ShopEx</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .order-detail-page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* ── Detail card ── */
+    .detail-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .detail-card-header {
+      padding: 13px 20px;
+      background: var(--off-white);
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .detail-card-body { padding: 20px; }
+
+    /* ── Order top bar ── */
+    .order-top-bar {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .order-top-left h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .order-top-left .order-date {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+    .order-top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Order tracker (overrides base) ── */
+    .order-tracker {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 10px 0 20px;
+      overflow-x: auto;
+    }
+    .tracker-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 90px;
+    }
+    .tracker-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--gray-light);
+      border: 3px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gray-dark);
+      position: relative;
+      z-index: 1;
+      transition: all .3s ease;
+    }
+    .tracker-circle.done   { background: var(--amazon-green);  border-color: var(--amazon-green);  color: white; }
+    .tracker-circle.active { background: var(--amazon-orange); border-color: var(--amazon-orange); color: white; }
+    .tracker-circle.cancelled { background: var(--amazon-red); border-color: var(--amazon-red);   color: white; }
+
+    .tracker-line {
+      flex: 1;
+      height: 3px;
+      background: var(--gray-light);
+      min-width: 50px;
+      margin-top: -26px;
+      transition: background .3s ease;
+    }
+    .tracker-line.done { background: var(--amazon-green); }
+
+    .tracker-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.4;
+    }
+    .tracker-label.active    { color: var(--amazon-orange); font-weight: 700; }
+    .tracker-label.done      { color: var(--amazon-green);  font-weight: 600; }
+    .tracker-label.cancelled { color: var(--amazon-red);    font-weight: 700; }
+
+    /* ── Order items ── */
+    .order-line-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .order-line-item:last-child { border-bottom: none; }
+    .order-line-img {
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px;
+      background: white;
+      flex-shrink: 0;
+    }
+    .order-line-info { flex: 1; min-width: 0; }
+    .order-line-name {
+      font-size: 14px;
+      color: var(--amazon-link);
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .order-line-name:hover { text-decoration: underline; }
+    .order-line-meta { font-size: 12px; color: var(--text-sub); }
+    .order-line-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      text-align: right;
+    }
+    .order-line-unit {
+      font-size: 11px;
+      color: var(--text-sub);
+      text-align: right;
+    }
+
+    /* ── Two-col layout for billing/payment ── */
+    .detail-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ── Billing / payment info ── */
+    .info-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .info-label {
+      color: var(--text-sub);
+      min-width: 100px;
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+    .info-value { color: var(--text-main); }
+
+    /* ── Cancel confirm modal ── */
+    .cancel-modal-inner {
+      text-align: center;
+      padding: 10px 0;
+    }
+    .cancel-modal-inner .warn-icon { font-size: 48px; margin-bottom: 12px; }
+    .cancel-modal-inner h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .cancel-modal-inner p { font-size: 14px; color: var(--text-sub); margin-bottom: 20px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .detail-two-col { grid-template-columns: 1fr; }
+      .order-top-bar  { flex-direction: column; align-items: flex-start; }
+      .tracker-step   { min-width: 70px; }
+      .tracker-line   { min-width: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════ -->
+  <header class="header">
+    <div class="header-top">
+      <a href="index.html" class="logo">Shop<span>Ex</span></a>
+
+      <div class="search-bar" style="position:relative">
+        <select class="search-category">
+          <option>All</option>
+          <option>Electronics</option>
+          <option>Clothing</option>
+          <option>Books</option>
+          <option>Kitchen</option>
+          <option>Footwear</option>
+        </select>
+        <input class="search-input" type="text" id="search-input"
+               placeholder="Search ShopEx"
+               onkeydown="if(event.key==='Enter') doSearch()" />
+        <button class="search-btn" onclick="doSearch()">🔍</button>
+      </div>
+
+      <div class="header-right">
+        <div style="position:relative">
+          <button class="header-btn" id="header-account-btn" onclick="toggleAccountDropdown()">
+            <span class="label">Hello, User</span>
+            <span class="value">Account ▾</span>
+          </button>
+          <div id="account-dropdown" class="hidden" style="
+            position:absolute;top:calc(100% + 6px);right:0;
+            background:white;border:1px solid var(--border);
+            border-radius:var(--radius);min-width:190px;
+            box-shadow:0 4px 16px rgba(0,0,0,.15);z-index:999;padding:8px 0;">
+            <a href="customer.html" style="display:block;padding:9px 16px;font-size:13px;color:var(--text-main);text-decoration:none"
+               onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">👤 My Account</a>
+            <a href="customer.html?tab=orders" style="display:block;padding:9px 16px;font-size:13px;color:var(--text-main);text-decoration:none"
+               onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">📦 My Orders</a>
+            <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px">
+              <button onclick="AuthFlow.logout()" style="
+                display:block;width:100%;padding:9px 16px;font-size:13px;
+                color:var(--amazon-red);background:none;border:none;
+                text-align:left;cursor:pointer;font-family:var(--font-main)"
+                onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">
+                🚪 Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+        <a href="customer.html?tab=cart" class="header-btn cart-btn">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-count hidden">0</span>
+          <span class="value">Cart</span>
+        </a>
+      </div>
+    </div>
+
+    <nav class="header-sub">
+      <div class="header-sub-inner">
+        <a href="index.html" class="sub-nav-link">🏠 Home</a>
+        <a href="customer.html?tab=orders" class="sub-nav-link">📦 My Orders</a>
+        <a href="customer.html" class="sub-nav-link">👤 My Account</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ══════════════════════════════════════
+       BREADCRUMB
+  ══════════════════════════════════════ -->
+  <div style="background:white;border-bottom:1px solid var(--border)">
+    <div style="max-width:900px;margin:0 auto;padding:8px 16px">
+      <div class="breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <a href="customer.html">My Account</a>
+        <span class="breadcrumb-sep">›</span>
+        <a href="customer.html?tab=orders">My Orders</a>
+        <span class="breadcrumb-sep">›</span>
+        <span id="breadcrumb-order-id">Order Details</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE CONTENT
+  ══════════════════════════════════════ -->
+  <div class="order-detail-page">
+
+    <!-- Loading -->
+    <div id="page-loading" class="text-center" style="padding:60px">
+      <div class="spinner"></div>
+      <p style="color:var(--text-sub);margin-top:8px">Loading order details…</p>
+    </div>
+
+    <!-- Not found -->
+    <div id="not-found" class="hidden" style="
+      text-align:center;padding:60px 20px;background:white;
+      border:1px solid var(--border);border-radius:var(--radius)">
+      <div style="font-size:48px;margin-bottom:12px">😕</div>
+      <h2 style="font-size:20px;margin-bottom:8px">Order Not Found</h2>
+      <p style="color:var(--text-sub);margin-bottom:20px">
+        This order doesn't exist or you don't have permission to view it.
+      </p>
+      <a href="customer.html?tab=orders" class="btn btn-orange">← Back to My Orders</a>
+    </div>
+
+    <!-- Main content -->
+    <div id="order-content" class="hidden">
+
+      <!-- ── Top bar: Order ID + status + actions ── -->
+      <div class="order-top-bar">
+        <div class="order-top-left">
+          <h2 id="top-order-id">Order #—</h2>
+          <div class="order-date" id="top-order-date">Placed on —</div>
+        </div>
+        <div class="order-top-right">
+          <span id="top-status-badge"></span>
+          <button id="cancel-btn" class="btn btn-danger hidden" onclick="openCancelModal()">
+            ✕ Cancel Order
+          </button>
+          <a href="customer.html?tab=orders" class="btn btn-sm"
+             style="background:white;border:1px solid var(--border)">
+            ← All Orders
+          </a>
+        </div>
+      </div>
+
+      <!-- ── Order Status Tracker ── -->
+      <div class="detail-card">
+        <div class="detail-card-header">📍 Order Status</div>
+        <div class="detail-card-body" style="padding:10px 20px 0">
+          <div class="order-tracker" id="order-tracker"></div>
+          <div id="cancelled-notice" class="alert alert-danger hidden" style="margin:0 0 16px">
+            ✕ This order has been cancelled.
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Items ordered ── -->
+      <div class="detail-card">
+        <div class="detail-card-header">🛍️ Items Ordered (<span id="items-count">0</span>)</div>
+        <div class="detail-card-body" id="items-list"></div>
+      </div>
+
+      <!-- ── Billing + Payment (2-col) ── -->
+      <div class="detail-two-col">
+
+        <!-- Billing address -->
+        <div class="detail-card">
+          <div class="detail-card-header">📍 Billing Address</div>
+          <div class="detail-card-body" id="billing-info"></div>
+        </div>
+
+        <!-- Payment info -->
+        <div class="detail-card">
+          <div class="detail-card-header">💳 Payment Information</div>
+          <div class="detail-card-body" id="payment-info"></div>
+        </div>
+
+      </div>
+
+      <!-- ── Price breakdown ── -->
+      <div class="detail-card">
+        <div class="detail-card-header">💰 Price Breakdown</div>
+        <div class="detail-card-body">
+          <div class="price-box" style="border:none;padding:0;max-width:400px;margin-left:auto">
+            <div class="price-row">
+              <span>Subtotal</span>
+              <span id="price-subtotal">₹0.00</span>
+            </div>
+            <div class="price-row">
+              <span>Shipping</span>
+              <span id="price-shipping">₹0.00</span>
+            </div>
+            <div class="price-row">
+              <span>GST (18%)</span>
+              <span id="price-tax">₹0.00</span>
+            </div>
+            <div class="price-row total">
+              <span>Grand Total</span>
+              <span id="price-total">₹0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /#order-content -->
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CANCEL CONFIRM MODAL
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay hidden" id="cancel-modal">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-header">
+        <h3>Cancel Order</h3>
+        <button class="modal-close" onclick="closeCancelModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cancel-modal-inner">
+          <div class="warn-icon">⚠️</div>
+          <h3>Are you sure?</h3>
+          <p>This will cancel your order. This action cannot be undone.</p>
+          <div style="display:flex;gap:10px;justify-content:center">
+            <button class="btn btn-danger btn-lg" id="confirm-cancel-btn" onclick="confirmCancel()">
+              Yes, Cancel Order
+            </button>
+            <button class="btn btn-primary btn-lg" onclick="closeCancelModal()">
+              Keep Order
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      Back to top
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Need Help?</h4>
+        <a href="#">Returns & Replacements</a>
+        <a href="#">Contact Support</a>
+      </div>
+      <div class="footer-col">
+        <h4>My Account</h4>
+        <a href="customer.html?tab=orders">My Orders</a>
+        <a href="customer.html">Profile</a>
+      </div>
+      <div class="footer-col">
+        <h4>Policies</h4>
+        <a href="#">Privacy Notice</a>
+        <a href="#">Conditions of Use</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2025 ShopEx.com, Inc. or its affiliates
+    </div>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+  <script>
+    let currentOrder = null;
+
+    const TRACKER_STEPS = [
+      { key: 'Pending',    label: 'Order Placed', icon: '📋' },
+      { key: 'Processing', label: 'Processing',   icon: '⚙️' },
+      { key: 'Shipped',    label: 'Shipped',       icon: '🚚' },
+      { key: 'Delivered',  label: 'Delivered',     icon: '✅' },
+    ];
+
+    // ── On load ──
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (!Guards.requireCustomer()) return;
+      UI.updateHeader();
+
+      try {
+        const items = await CartAPI.get();
+        CartAPI.updateBadge(items);
+      } catch(e) {}
+
+      const params  = new URLSearchParams(location.search);
+      const orderId = params.get('id');
+
+      if (!orderId) {
+        showNotFound();
+        return;
+      }
+
+      loadOrder(orderId);
+    });
+
+    async function loadOrder(orderId) {
+      try {
+        const order = await OrderAPI.get(orderId);
+
+        // Verify this order belongs to current user
+        const uid = Auth.getUser()?.uid;
+        if (!order || order.userId !== uid) {
+          showNotFound();
+          return;
+        }
+
+        currentOrder = order;
+        document.getElementById('page-loading').classList.add('hidden');
+        document.getElementById('order-content').classList.remove('hidden');
+
+        renderOrder(order);
+      } catch (e) {
+        showNotFound();
+      }
+    }
+
+    function showNotFound() {
+      document.getElementById('page-loading').classList.add('hidden');
+      document.getElementById('not-found').classList.remove('hidden');
+    }
+
+    function renderOrder(order) {
+      const shortId = '#' + (order.id?.slice(0, 12).toUpperCase() || '—');
+
+      // Breadcrumb + top bar
+      document.getElementById('breadcrumb-order-id').textContent = shortId;
+      document.getElementById('top-order-id').textContent        = 'Order ' + shortId;
+      document.getElementById('top-order-date').textContent      =
+        'Placed on ' + UI.formatDate(order.createdAt);
+      document.getElementById('top-status-badge').innerHTML      =
+        UI.statusBadge(order.status || 'Pending');
+
+      // Cancel button — only if Pending
+      if (order.status === 'Pending') {
+        document.getElementById('cancel-btn').classList.remove('hidden');
+      }
+
+      // Tracker
+      renderTracker(order.status);
+
+      // Items
+      const items = order.items || [];
+      document.getElementById('items-count').textContent = items.length;
+      document.getElementById('items-list').innerHTML = items.length
+        ? items.map(renderLineItem).join('')
+        : '<p style="color:var(--text-sub);font-size:13px">No items found.</p>';
+
+      // Billing address
+      const b = order.billing || {};
+      document.getElementById('billing-info').innerHTML = b.name ? `
+        <div class="info-row"><span class="info-label">Name</span>     <span class="info-value">${b.name}</span></div>
+        <div class="info-row"><span class="info-label">Address</span>  <span class="info-value">${b.addressLine1}${b.addressLine2 ? ', ' + b.addressLine2 : ''}</span></div>
+        <div class="info-row"><span class="info-label">City</span>     <span class="info-value">${b.city}</span></div>
+        <div class="info-row"><span class="info-label">State</span>    <span class="info-value">${b.state} – ${b.zip}</span></div>
+        <div class="info-row"><span class="info-label">Country</span>  <span class="info-value">${b.country || 'India'}</span></div>
+        <div class="info-row"><span class="info-label">Phone</span>    <span class="info-value">${b.phone || '—'}</span></div>
+        <div class="info-row"><span class="info-label">Email</span>    <span class="info-value">${b.email || '—'}</span></div>
+      ` : '<p style="color:var(--text-sub);font-size:13px">No billing info available.</p>';
+
+      // Payment info
+      const p = order.payment || {};
+      document.getElementById('payment-info').innerHTML = `
+        <div class="info-row"><span class="info-label">Method</span>      <span class="info-value">💳 Credit / Debit Card</span></div>
+        <div class="info-row"><span class="info-label">Card</span>         <span class="info-value" style="font-family:monospace;letter-spacing:2px">${p.maskedCard || '**** **** **** ????'}</span></div>
+        <div class="info-row"><span class="info-label">Cardholder</span>   <span class="info-value">${p.cardHolder || '—'}</span></div>
+        <div class="info-row"><span class="info-label">Expiry</span>       <span class="info-value">${p.expiry ? p.expiry.slice(0,2) + ' / ' + p.expiry.slice(2) : '—'}</span></div>
+        <div class="info-row" style="margin-top:12px">
+          <span class="info-label">Status</span>
+          <span class="info-value">
+            <span style="background:#d4edda;color:#155724;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:700">
+              ✅ Paid
+            </span>
+          </span>
+        </div>
+      `;
+
+      // Price breakdown
+      document.getElementById('price-subtotal').textContent = UI.formatPrice(order.subtotal || 0);
+      document.getElementById('price-tax').textContent      = UI.formatPrice(order.tax      || 0);
+      document.getElementById('price-total').textContent    = UI.formatPrice(order.total    || 0);
+      if (order.shipping === 0) {
+        document.getElementById('price-shipping').innerHTML =
+          '<span style="color:var(--amazon-green);font-weight:600">FREE</span>';
+      } else {
+        document.getElementById('price-shipping').textContent = UI.formatPrice(order.shipping || 0);
+      }
+    }
+
+    // ── Render tracker ──
+    function renderTracker(status) {
+      const isCancelled = status === 'Cancelled';
+      const activeIdx   = TRACKER_STEPS.findIndex(s => s.key === status);
+      const trackerEl   = document.getElementById('order-tracker');
+
+      if (isCancelled) {
+        document.getElementById('cancelled-notice').classList.remove('hidden');
+        trackerEl.innerHTML = `
+          <div class="tracker-step">
+            <div class="tracker-circle cancelled">✕</div>
+            <div class="tracker-label cancelled">Cancelled</div>
+          </div>`;
+        return;
+      }
+
+      let html = '';
+      TRACKER_STEPS.forEach((step, idx) => {
+        const isDone   = idx < activeIdx;
+        const isActive = idx === activeIdx;
+        const circleClass = isDone ? 'done' : isActive ? 'active' : '';
+        const labelClass  = isDone ? 'done' : isActive ? 'active' : '';
+
+        html += `<div class="tracker-step">
+          <div class="tracker-circle ${circleClass}">${isDone ? '✓' : step.icon}</div>
+          <div class="tracker-label ${labelClass}">${step.label}</div>
+        </div>`;
+
+        if (idx < TRACKER_STEPS.length - 1) {
+          html += `<div class="tracker-line ${isDone ? 'done' : ''}"></div>`;
+        }
+      });
+
+      trackerEl.innerHTML = html;
+    }
+
+    // ── Render a single line item ──
+    function renderLineItem(item) {
+      return `
+      <div class="order-line-item">
+        <img class="order-line-img"
+             src="${item.imageUrl || 'https://placehold.co/70x70?text=📦'}"
+             alt="${item.name}" loading="lazy"
+             onclick="window.location='product.html?id=${item.productId}'"
+             style="cursor:pointer">
+        <div class="order-line-info">
+          <div class="order-line-name"
+               onclick="window.location='product.html?id=${item.productId}'">${item.name}</div>
+          <div class="order-line-meta">Qty: ${item.qty}</div>
+        </div>
+        <div>
+          <div class="order-line-price">${UI.formatPrice(item.price * item.qty)}</div>
+          <div class="order-line-unit">${UI.formatPrice(item.price)} each</div>
+        </div>
+      </div>`;
+    }
+
+    // ── Cancel modal ──
+    function openCancelModal() {
+      UI.openModal('cancel-modal');
+    }
+    function closeCancelModal() {
+      UI.closeModal('cancel-modal');
+    }
+
+    async function confirmCancel() {
+      const btn = document.getElementById('confirm-cancel-btn');
+      btn.textContent = 'Cancelling…';
+      btn.disabled = true;
+
+      try {
+        UI.showLoading();
+        await OrderAPI.cancel(currentOrder.id);
+        currentOrder.status = 'Cancelled';
+        closeCancelModal();
+        UI.hideLoading();
+
+        // Re-render with cancelled state
+        document.getElementById('top-status-badge').innerHTML = UI.statusBadge('Cancelled');
+        document.getElementById('cancel-btn').classList.add('hidden');
+        renderTracker('Cancelled');
+        UI.toast('Order cancelled successfully.', 'info');
+      } catch (e) {
+        UI.hideLoading();
+        UI.toast(e.message || 'Failed to cancel order', 'error');
+        btn.textContent = 'Yes, Cancel Order';
+        btn.disabled = false;
+      }
+    }
+
+    // ── Search ──
+    function doSearch() {
+      const q = document.getElementById('search-input').value.trim();
+      if (q) window.location.href = `index.html?search=${encodeURIComponent(q)}`;
+    }
+  </script>
+</body>
+</html>

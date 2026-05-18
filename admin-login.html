@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Sign In | ShopEx</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--amazon-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-main);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,153,0,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,153,0,.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridMove 20s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes gridMove {
+      0%   { transform: translateY(0); }
+      100% { transform: translateY(40px); }
+    }
+
+    /* Glow orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      pointer-events: none;
+      animation: float 8s ease-in-out infinite;
+    }
+    .orb-1 {
+      width: 400px; height: 400px;
+      background: var(--amazon-orange);
+      top: -100px; left: -100px;
+      animation-delay: 0s;
+    }
+    .orb-2 {
+      width: 300px; height: 300px;
+      background: #FF6B00;
+      bottom: -80px; right: -80px;
+      animation-delay: 4s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%       { transform: translateY(20px) scale(1.05); }
+    }
+
+    /* Admin badge */
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,153,0,.15);
+      border: 1px solid rgba(255,153,0,.3);
+      border-radius: 20px;
+      padding: 6px 16px;
+      color: var(--amazon-orange);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .admin-badge::before {
+      content: '🛡️';
+      font-size: 14px;
+    }
+
+    /* Logo */
+    .admin-logo {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: -1px;
+      margin-bottom: 6px;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+    }
+    .admin-logo span { color: var(--amazon-orange); }
+
+    .admin-subtitle {
+      color: var(--gray-mid);
+      font-size: 13px;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    /* Card */
+    .admin-card {
+      background: rgba(255,255,255,.04);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 16px;
+      padding: 36px 40px;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 10;
+      box-shadow: 0 24px 64px rgba(0,0,0,.5);
+    }
+
+    .admin-card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+    .admin-card p {
+      font-size: 13px;
+      color: var(--gray-mid);
+      margin-bottom: 24px;
+    }
+
+    /* Form labels & inputs (dark theme) */
+    .form-label-dark {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-light);
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .form-input-dark {
+      width: 100%;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: var(--white);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      font-family: var(--font-main);
+    }
+    .form-input-dark::placeholder { color: rgba(255,255,255,.3); }
+    .form-input-dark:focus {
+      border-color: var(--amazon-orange);
+      background: rgba(255,153,0,.06);
+      box-shadow: 0 0 0 3px rgba(255,153,0,.15);
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    /* Eye wrap dark */
+    .input-eye-dark {
+      position: relative;
+    }
+    .input-eye-dark .form-input-dark {
+      padding-right: 44px;
+    }
+    .eye-btn-dark {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--gray-mid);
+      padding: 0;
+      line-height: 1;
+      transition: color .2s;
+    }
+    .eye-btn-dark:hover { color: var(--amazon-orange); }
+
+    /* Remember me row */
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      font-size: 13px;
+    }
+    .remember-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gray-light);
+      cursor: pointer;
+    }
+    .remember-left input[type="checkbox"] {
+      accent-color: var(--amazon-orange);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .forgot-link {
+      color: var(--amazon-orange);
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .forgot-link:hover { text-decoration: underline; color: var(--amazon-yellow); }
+
+    /* Sign in button */
+    .btn-admin-signin {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--amazon-orange), #e65c00);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.3px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-admin-signin::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.15), transparent);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .btn-admin-signin:hover::before { opacity: 1; }
+    .btn-admin-signin:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,153,0,.35); }
+    .btn-admin-signin:active { transform: translateY(0); }
+    .btn-admin-signin:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Error banner */
+    .error-banner-dark {
+      background: rgba(220,53,69,.15);
+      border: 1px solid rgba(220,53,69,.4);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #ff8087;
+      margin-bottom: 18px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .error-banner-dark.show { display: flex; }
+
+    /* Security notice */
+    .security-notice {
+      margin-top: 20px;
+      padding: 12px 16px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--gray-mid);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.5;
+    }
+    .security-notice .lock-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    /* Divider */
+    .dark-divider {
+      height: 1px;
+      background: rgba(255,255,255,.08);
+      margin: 22px 0;
+    }
+
+    /* Footer */
+    .admin-footer {
+      position: relative;
+      z-index: 10;
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--gray-mid);
+    }
+    .admin-footer a {
+      color: var(--amazon-orange);
+      text-decoration: none;
+    }
+    .admin-footer a:hover { text-decoration: underline; }
+
+    /* Loading spinner inline */
+    .btn-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Attempts warning */
+    .attempts-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .attempt-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.15);
+      transition: background .3s;
+    }
+    .attempt-dot.used { background: var(--amazon-red); }
+
+    /* Toast container */
+    #toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+    }
+
+    @media (max-width: 480px) {
+      .admin-card { padding: 28px 20px; margin: 0 16px; }
+      .admin-logo { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Admin badge -->
+  <div class="admin-badge">Admin Portal</div>
+
+  <!-- Logo -->
+  <a href="index.html" class="admin-logo">Shop<span>Ex</span></a>
+  <p class="admin-subtitle">Restricted access — authorized personnel only</p>
+
+  <!-- ── Admin Card ── -->
+  <div class="admin-card">
+    <h2>Administrator Sign In</h2>
+    <p>Enter your admin credentials to access the dashboard</p>
+
+    <!-- Error banner -->
+    <div class="error-banner-dark" id="admin-error">
+      <span>🚫</span>
+      <span id="admin-error-msg">Invalid credentials</span>
+    </div>
+
+    <!-- Failed attempts indicator -->
+    <div class="attempts-bar" id="attempts-bar" style="display:none">
+      <div class="attempt-dot" id="dot-1"></div>
+      <div class="attempt-dot" id="dot-2"></div>
+      <div class="attempt-dot" id="dot-3"></div>
+      <div class="attempt-dot" id="dot-4"></div>
+      <div class="attempt-dot" id="dot-5"></div>
+      <span style="font-size:11px;color:var(--gray-mid);margin-left:4px" id="attempts-label"></span>
+    </div>
+
+    <!-- Email -->
+    <div class="input-group">
+      <label class="form-label-dark" for="admin-email">Admin Email</label>
+      <input class="form-input-dark" type="email" id="admin-email"
+             placeholder="admin@shopex.com" autocomplete="email" />
+    </div>
+
+    <!-- Password -->
+    <div class="input-group">
+      <label class="form-label-dark" for="admin-password">Password</label>
+      <div class="input-eye-dark">
+        <input class="form-input-dark" type="password" id="admin-password"
+               placeholder="Enter your password" autocomplete="current-password" />
+        <button class="eye-btn-dark" onclick="toggleEye()" type="button" id="eye-btn">👁️</button>
+      </div>
+    </div>
+
+    <!-- Remember + Forgot -->
+    <div class="remember-row">
+      <label class="remember-left">
+        <input type="checkbox" id="remember-me" />
+        Keep me signed in
+      </label>
+      <a href="#" class="forgot-link">Forgot password?</a>
+    </div>
+
+    <!-- Sign In Button -->
+    <button class="btn-admin-signin" id="signin-btn" onclick="doAdminLogin()">
+      <div class="btn-spinner" id="btn-spinner"></div>
+      <span id="btn-text">🔐 Sign In to Dashboard</span>
+    </button>
+
+    <!-- Security notice -->
+    <div class="security-notice">
+      <span class="lock-icon">🔒</span>
+      <span>This portal is secured and monitored. Unauthorized access attempts are logged and may result in account suspension.</span>
+    </div>
+
+    <div class="dark-divider"></div>
+
+    <div style="text-align:center;font-size:13px;color:var(--gray-mid)">
+      Not an admin?
+      <a href="customer-login.html" style="color:var(--amazon-orange);text-decoration:none">
+        Customer sign in →
+      </a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="admin-footer">
+    <p>© 2025 ShopEx Admin Portal &nbsp;·&nbsp;
+      <a href="#">Privacy Policy</a> &nbsp;·&nbsp;
+      <a href="#">Terms</a>
+    </p>
+    <p style="margin-top:6px;font-size:11px">
+      Having trouble? Contact <a href="mailto:support@shopex.com">support@shopex.com</a>
+    </p>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+  <script>
+    let failedAttempts = 0;
+    const MAX_ATTEMPTS = 5;
+    let lockoutUntil   = null;
+
+    // ── On load ──
+    window.addEventListener('DOMContentLoaded', () => {
+      // Redirect if already admin
+      if (Auth.isLoggedIn() && Auth.isAdmin()) {
+        location.href = 'admin.html';
+        return;
+      }
+      // Pre-fill email if remembered
+      const saved = localStorage.getItem('sx_admin_email');
+      if (saved) {
+        document.getElementById('admin-email').value = saved;
+        document.getElementById('remember-me').checked = true;
+      }
+      // Enter key
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Enter') doAdminLogin();
+      });
+      // Restore lockout if any
+      const storedLockout = localStorage.getItem('sx_admin_lockout');
+      if (storedLockout) {
+        lockoutUntil = new Date(storedLockout);
+        failedAttempts = MAX_ATTEMPTS;
+        updateAttemptsDots();
+        if (lockoutUntil > new Date()) {
+          startLockoutCountdown();
+        } else {
+          localStorage.removeItem('sx_admin_lockout');
+          lockoutUntil = null;
+          failedAttempts = 0;
+        }
+      }
+    });
+
+    // ── Toggle password eye ──
+    function toggleEye() {
+      const input = document.getElementById('admin-password');
+      const btn   = document.getElementById('eye-btn');
+      if (input.type === 'password') {
+        input.type  = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type  = 'password';
+        btn.textContent = '👁️';
+      }
+    }
+
+    // ── Show / hide error ──
+    function showError(msg) {
+      const banner = document.getElementById('admin-error');
+      document.getElementById('admin-error-msg').textContent = msg;
+      banner.classList.add('show');
+    }
+    function clearError() {
+      document.getElementById('admin-error').classList.remove('show');
+    }
+
+    // ── Failed attempts indicator ──
+    function updateAttemptsDots() {
+      const bar = document.getElementById('attempts-bar');
+      if (failedAttempts === 0) { bar.style.display = 'none'; return; }
+      bar.style.display = 'flex';
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`dot-${i}`)
+          .classList.toggle('used', i <= failedAttempts);
+      }
+      const remaining = MAX_ATTEMPTS - failedAttempts;
+      document.getElementById('attempts-label').textContent =
+        remaining > 0
+          ? `${remaining} attempt${remaining !== 1 ? 's' : ''} remaining`
+          : 'Account locked';
+    }
+
+    // ── Lockout countdown ──
+    function startLockoutCountdown() {
+      const btn  = document.getElementById('signin-btn');
+      btn.disabled = true;
+
+      const tick = () => {
+        const now  = new Date();
+        const diff = Math.ceil((lockoutUntil - now) / 1000);
+        if (diff <= 0) {
+          localStorage.removeItem('sx_admin_lockout');
+          lockoutUntil   = null;
+          failedAttempts = 0;
+          updateAttemptsDots();
+          btn.disabled = false;
+          document.getElementById('btn-text').textContent = '🔐 Sign In to Dashboard';
+          clearError();
+          return;
+        }
+        document.getElementById('btn-text').textContent =
+          `Locked — try again in ${diff}s`;
+        setTimeout(tick, 1000);
+      };
+      tick();
+    }
+
+    // ── Main login handler ──
+    async function doAdminLogin() {
+      clearError();
+
+      // Check lockout
+      if (lockoutUntil && lockoutUntil > new Date()) return;
+
+      const email    = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      const remember = document.getElementById('remember-me').checked;
+
+      // Basic validation
+      if (!email) {
+        showError('Please enter your admin email address.');
+        document.getElementById('admin-email').focus();
+        return;
+      }
+      if (!email.includes('@')) {
+        showError('Please enter a valid email address.');
+        return;
+      }
+      if (!password) {
+        showError('Please enter your password.');
+        document.getElementById('admin-password').focus();
+        return;
+      }
+
+      // Show spinner
+      const btn     = document.getElementById('signin-btn');
+      const spinner = document.getElementById('btn-spinner');
+      const btnText = document.getElementById('btn-text');
+      btn.disabled       = true;
+      spinner.style.display = 'block';
+      btnText.textContent   = 'Verifying…';
+
+      try {
+        await AuthFlow.loginAdmin(email, password);
+
+        // Save email if remember checked
+        if (remember) {
+          localStorage.setItem('sx_admin_email', email);
+        } else {
+          localStorage.removeItem('sx_admin_email');
+        }
+
+        // Reset attempts
+        failedAttempts = 0;
+        updateAttemptsDots();
+        localStorage.removeItem('sx_admin_lockout');
+
+        btnText.textContent = '✅ Access Granted!';
+        UI.toast('Welcome, Admin! 🛡️', 'success');
+
+        setTimeout(() => { location.href = 'admin.html'; }, 700);
+
+      } catch (e) {
+        failedAttempts++;
+        updateAttemptsDots();
+
+        // Lockout after max attempts
+        if (failedAttempts >= MAX_ATTEMPTS) {
+          lockoutUntil = new Date(Date.now() + 30 * 1000); // 30 sec lockout
+          localStorage.setItem('sx_admin_lockout', lockoutUntil.toISOString());
+          showError('Too many failed attempts. Account locked for 30 seconds.');
+          startLockoutCountdown();
+        } else {
+          showError(friendlyAdminError(e.message));
+          btn.disabled          = false;
+          spinner.style.display = 'none';
+          btnText.textContent   = '🔐 Sign In to Dashboard';
+        }
+      }
+    }
+
+    // ── Friendly error messages ──
+    function friendlyAdminError(msg) {
+      if (!msg) return 'Authentication failed. Please try again.';
+      if (msg.includes('INVALID_LOGIN_CREDENTIALS') ||
+          msg.includes('INVALID_PASSWORD') ||
+          msg.includes('EMAIL_NOT_FOUND'))
+        return 'Invalid email or password. Please check your credentials.';
+      if (msg.includes('Not an admin') || msg.includes('Access denied'))
+        return 'Access denied. This account does not have admin privileges.';
+      if (msg.includes('TOO_MANY_ATTEMPTS'))
+        return 'Too many attempts. Please wait before trying again.';
+      if (msg.includes('USER_DISABLED'))
+        return 'This admin account has been disabled.';
+      if (msg.includes('INVALID_EMAIL'))
+        return 'Please enter a valid email address.';
+      return 'Sign in failed. Please try again.';
+    }
+  </script>
+</body>
+</html>

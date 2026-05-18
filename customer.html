@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account | ShopEx</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Dashboard Layout ── */
+    .dashboard-layout {
+      display: flex;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      align-items: flex-start;
+    }
+
+    /* ── Left Sidebar ── */
+    .dash-sidebar {
+      width: 220px;
+      flex-shrink: 0;
+    }
+
+    .dash-user-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .dash-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--amazon-orange), #e65c00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: white;
+      margin: 0 auto 12px;
+      letter-spacing: 1px;
+    }
+    .dash-user-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .dash-user-email {
+      font-size: 12px;
+      color: var(--text-sub);
+      word-break: break-all;
+    }
+
+    .dash-nav {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .dash-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      border-left: 3px solid transparent;
+      transition: all var(--transition);
+      border-bottom: 1px solid var(--border);
+    }
+    .dash-nav-item:last-child { border-bottom: none; }
+    .dash-nav-item:hover { background: var(--off-white); color: var(--text-main); }
+    .dash-nav-item.active {
+      background: #fff8ee;
+      color: var(--amazon-orange);
+      border-left-color: var(--amazon-orange);
+      font-weight: 700;
+    }
+    .dash-nav-icon { font-size: 16px; width: 20px; text-align: center; }
+    .dash-nav-badge {
+      margin-left: auto;
+      background: var(--amazon-orange);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 1px 6px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* ── Main Content ── */
+    .dash-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dash-section { display: none; }
+    .dash-section.active { display: block; }
+
+    .dash-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .dash-section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      border-left: 4px solid var(--amazon-orange);
+      padding-left: 12px;
+    }
+
+    /* ── Profile Section ── */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .profile-field {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .profile-field-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .profile-field-value {
+      font-size: 15px;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    /* Edit profile form */
+    .profile-edit-form {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .profile-edit-form h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Orders Section ── */
+    .order-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: box-shadow var(--transition);
+    }
+    .order-card:hover { box-shadow: var(--shadow-hover); }
+
+    .order-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--off-white);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .order-meta { display: flex; gap: 24px; flex-wrap: wrap; }
+    .order-meta-item { font-size: 12px; }
+    .order-meta-item .meta-label {
+      color: var(--text-sub);
+      text-transform: uppercase;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: block;
+    }
+    .order-meta-item .meta-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .order-card-body {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .order-item-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      background: white;
+      flex-shrink: 0;
+    }
+    .order-item-more {
+      width: 56px;
+      height: 56px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--off-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      flex-shrink: 0;
+    }
+    .order-card-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* ── Wishlist Section ── */
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .wishlist-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: box-shadow var(--transition), transform var(--transition);
+      position: relative;
+    }
+    .wishlist-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+    .wishlist-card-img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      padding: 10px;
+      background: white;
+      cursor: pointer;
+    }
+    .wishlist-card-body { padding: 10px; }
+    .wishlist-card-title {
+      font-size: 13px;
+      color: var(--text-main);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .wishlist-card-title:hover { color: var(--amazon-link); }
+    .wishlist-card-price { font-size: 15px; font-weight: 700; color: var(--amazon-red); }
+    .wishlist-card-footer {
+      padding: 0 10px 10px;
+      display: flex;
+      gap: 6px;
+    }
+    .wishlist-remove-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .wishlist-remove-btn:hover { background: var(--amazon-red); color: white; border-color: var(--amazon-red); }
+
+    /* ── Cart Section ── */
+    .cart-layout {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .cart-items-list { flex: 1; }
+    .cart-summary-box { width: 260px; flex-shrink: 0; }
+
+    .cart-header {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cart-header h2 { font-size: 22px; font-weight: 700; }
+
+    .cart-item-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      box-shadow: var(--shadow);
+    }
+    .cart-item-card-img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      background: white;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .cart-item-card-info { flex: 1; }
+    .cart-item-card-title {
+      font-size: 14px;
+      color: var(--amazon-link);
+      margin-bottom: 6px;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .cart-item-card-title:hover { text-decoration: underline; }
+    .cart-item-card-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--amazon-red);
+      margin-bottom: 8px;
+    }
+    .cart-item-subtotal {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 860px) {
+      .dashboard-layout { flex-direction: column; }
+      .dash-sidebar { width: 100%; }
+      .dash-nav { display: flex; flex-wrap: wrap; overflow: visible; }
+      .dash-nav-item {
+        flex: 1;
+        min-width: 100px;
+        justify-content: center;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+        border-right: 1px solid var(--border);
+        padding: 10px 8px;
+        font-size: 12px;
+      }
+      .dash-nav-item.active {
+        border-bottom-color: var(--amazon-orange);
+        border-left: none;
+      }
+      .dash-nav-icon { font-size: 18px; }
+      .dash-user-card { display: flex; align-items: center; gap: 14px; text-align: left; }
+      .dash-avatar { margin: 0; width: 52px; height: 52px; font-size: 20px; flex-shrink: 0; }
+      .cart-layout { flex-direction: column; }
+      .cart-summary-box { width: 100%; }
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .wishlist-grid { grid-template-columns: repeat(2, 1fr); }
+      .order-meta { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════ -->
+  <header class="header">
+    <div class="header-top">
+      <a href="index.html" class="logo">Shop<span>Ex</span></a>
+
+      <div class="search-bar" style="position:relative">
+        <select class="search-category" id="search-cat">
+          <option>All</option>
+          <option>Electronics</option>
+          <option>Clothing</option>
+          <option>Books</option>
+          <option>Kitchen</option>
+          <option>Footwear</option>
+        </select>
+        <input class="search-input" type="text" id="search-input"
+               placeholder="Search ShopEx"
+               onkeydown="if(event.key==='Enter') doSearch()" />
+        <button class="search-btn" onclick="doSearch()">🔍</button>
+      </div>
+
+      <div class="header-right">
+        <div style="position:relative">
+          <button class="header-btn" id="header-account-btn" onclick="toggleAccountDropdown()">
+            <span class="label">Hello, User</span>
+            <span class="value">Account ▾</span>
+          </button>
+          <!-- Account Dropdown -->
+          <div id="account-dropdown" class="hidden" style="
+            position:absolute; top:calc(100% + 6px); right:0;
+            background:white; border:1px solid var(--border);
+            border-radius:var(--radius); min-width:200px;
+            box-shadow:0 4px 16px rgba(0,0,0,.15); z-index:999; padding:8px 0;">
+            <div style="padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-sub)">
+              My Account
+            </div>
+            <a href="customer.html" style="display:block;padding:9px 16px;font-size:13px;color:var(--text-main);text-decoration:none"
+               onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">
+              👤 Profile
+            </a>
+            <a href="customer.html?tab=orders" style="display:block;padding:9px 16px;font-size:13px;color:var(--text-main);text-decoration:none"
+               onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">
+              📦 My Orders
+            </a>
+            <a href="customer.html?tab=wishlist" style="display:block;padding:9px 16px;font-size:13px;color:var(--text-main);text-decoration:none"
+               onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">
+              ❤️ Wishlist
+            </a>
+            <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px">
+              <button onclick="AuthFlow.logout()" style="
+                display:block;width:100%;padding:9px 16px;font-size:13px;
+                color:var(--amazon-red);background:none;border:none;
+                text-align:left;cursor:pointer;font-family:var(--font-main)"
+                onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">
+                🚪 Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <a href="customer.html?tab=cart" class="header-btn cart-btn">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-count hidden">0</span>
+          <span class="value">Cart</span>
+        </a>
+      </div>
+    </div>
+
+    <nav class="header-sub">
+      <div class="header-sub-inner">
+        <a href="index.html" class="sub-nav-link">🏠 Home</a>
+        <a href="index.html?cat=Electronics" class="sub-nav-link">Electronics</a>
+        <a href="index.html?cat=Clothing" class="sub-nav-link">Clothing</a>
+        <a href="index.html?cat=Books" class="sub-nav-link">Books</a>
+        <a href="index.html?cat=Kitchen" class="sub-nav-link">Kitchen</a>
+        <a href="index.html?cat=Footwear" class="sub-nav-link">Footwear</a>
+        <a href="customer.html?tab=orders" class="sub-nav-link">📦 Orders</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ══════════════════════════════════════
+       BREADCRUMB
+  ══════════════════════════════════════ -->
+  <div style="background:white;border-bottom:1px solid var(--border)">
+    <div style="max-width:1200px;margin:0 auto;padding:8px 16px">
+      <div class="breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>My Account</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MAIN DASHBOARD
+  ══════════════════════════════════════ -->
+  <div class="dashboard-layout">
+
+    <!-- ── LEFT SIDEBAR ── -->
+    <aside class="dash-sidebar">
+      <div class="dash-user-card">
+        <div class="dash-avatar" id="user-avatar">?</div>
+        <div class="dash-user-name" id="user-display-name">Loading…</div>
+        <div class="dash-user-email" id="user-display-email"></div>
+      </div>
+
+      <nav class="dash-nav">
+        <button class="dash-nav-item active" onclick="switchTab('profile')" id="nav-profile">
+          <span class="dash-nav-icon">👤</span> Profile
+        </button>
+        <button class="dash-nav-item" onclick="switchTab('orders')" id="nav-orders">
+          <span class="dash-nav-icon">📦</span> My Orders
+          <span class="dash-nav-badge hidden" id="orders-badge">0</span>
+        </button>
+        <button class="dash-nav-item" onclick="switchTab('wishlist')" id="nav-wishlist">
+          <span class="dash-nav-icon">❤️</span> Wishlist
+          <span class="dash-nav-badge hidden" id="wishlist-badge">0</span>
+        </button>
+        <button class="dash-nav-item" onclick="switchTab('cart')" id="nav-cart">
+          <span class="dash-nav-icon">🛒</span> Cart
+          <span class="dash-nav-badge hidden" id="cart-badge-nav">0</span>
+        </button>
+        <button class="dash-nav-item" onclick="AuthFlow.logout()" style="color:var(--amazon-red)">
+          <span class="dash-nav-icon">🚪</span> Sign Out
+        </button>
+      </nav>
+    </aside>
+
+    <!-- ── MAIN CONTENT ── -->
+    <main class="dash-main">
+
+      <!-- ════════ PROFILE ════════ -->
+      <section class="dash-section active" id="section-profile">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">My Profile</h2>
+          <button class="btn btn-primary btn-sm" onclick="toggleEditForm()">✏️ Edit Profile</button>
+        </div>
+
+        <!-- Profile display -->
+        <div class="profile-grid" id="profile-display">
+          <div class="profile-field">
+            <div class="profile-field-label">Full Name</div>
+            <div class="profile-field-value" id="pf-name">—</div>
+          </div>
+          <div class="profile-field">
+            <div class="profile-field-label">Email Address</div>
+            <div class="profile-field-value" id="pf-email">—</div>
+          </div>
+          <div class="profile-field">
+            <div class="profile-field-label">Account Role</div>
+            <div class="profile-field-value" id="pf-role">Customer</div>
+          </div>
+          <div class="profile-field">
+            <div class="profile-field-label">Member Since</div>
+            <div class="profile-field-value" id="pf-created">—</div>
+          </div>
+        </div>
+
+        <!-- Edit form (hidden by default) -->
+        <div class="profile-edit-form hidden" id="profile-edit-form">
+          <h3>Edit Profile</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="edit-name">Full Name</label>
+              <input class="form-input" type="text" id="edit-name" placeholder="Your full name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input class="form-input" type="email" id="edit-email" disabled
+                     style="background:var(--off-white);color:var(--text-sub)" />
+              <span class="form-hint">Email cannot be changed</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <button class="btn btn-orange" onclick="saveProfile()">💾 Save Changes</button>
+            <button class="btn btn-danger" onclick="toggleEditForm()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Account stats -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px">
+          <div class="card text-center">
+            <div style="font-size:28px;font-weight:700;color:var(--amazon-orange)" id="stat-orders">0</div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:4px">Total Orders</div>
+          </div>
+          <div class="card text-center">
+            <div style="font-size:28px;font-weight:700;color:var(--amazon-red)" id="stat-wishlist">0</div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:4px">Wishlist Items</div>
+          </div>
+          <div class="card text-center">
+            <div style="font-size:28px;font-weight:700;color:var(--amazon-green)" id="stat-cart">0</div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:4px">Cart Items</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════ ORDERS ════════ -->
+      <section class="dash-section" id="section-orders">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">My Orders</h2>
+        </div>
+
+        <!-- Loading state -->
+        <div id="orders-loading" class="text-center" style="padding:40px">
+          <div class="spinner"></div>
+        </div>
+
+        <!-- Empty state -->
+        <div id="orders-empty" class="empty-state hidden">
+          <div class="empty-icon">📦</div>
+          <p>You haven't placed any orders yet</p>
+          <a href="index.html" class="btn btn-orange mt-16">Start Shopping →</a>
+        </div>
+
+        <!-- Orders list -->
+        <div id="orders-list"></div>
+      </section>
+
+      <!-- ════════ WISHLIST ════════ -->
+      <section class="dash-section" id="section-wishlist">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">My Wishlist</h2>
+          <span id="wishlist-count-label" style="font-size:13px;color:var(--text-sub)"></span>
+        </div>
+
+        <!-- Loading -->
+        <div id="wishlist-loading" class="text-center" style="padding:40px">
+          <div class="spinner"></div>
+        </div>
+
+        <!-- Empty -->
+        <div id="wishlist-empty" class="empty-state hidden">
+          <div class="empty-icon">🤍</div>
+          <p>Your wishlist is empty</p>
+          <a href="index.html" class="btn btn-orange mt-16">Discover Products →</a>
+        </div>
+
+        <!-- Grid -->
+        <div class="wishlist-grid" id="wishlist-grid"></div>
+      </section>
+
+      <!-- ════════ CART ════════ -->
+      <section class="dash-section" id="section-cart">
+
+        <!-- Loading -->
+        <div id="cart-loading" class="text-center" style="padding:40px">
+          <div class="spinner"></div>
+        </div>
+
+        <!-- Empty -->
+        <div id="cart-empty" class="empty-state hidden">
+          <div class="empty-icon">🛒</div>
+          <p>Your cart is empty</p>
+          <a href="index.html" class="btn btn-orange mt-16">Continue Shopping →</a>
+        </div>
+
+        <!-- Cart content -->
+        <div id="cart-content" class="hidden">
+          <div class="cart-layout">
+            <!-- Items -->
+            <div class="cart-items-list">
+              <div class="cart-header">
+                <h2>Shopping Cart</h2>
+                <span id="cart-items-count" style="font-size:13px;color:var(--text-sub)"></span>
+              </div>
+              <div id="cart-items-container"></div>
+            </div>
+
+            <!-- Summary -->
+            <div class="cart-summary-box">
+              <div class="price-box" style="position:sticky;top:80px">
+                <h3>Order Summary</h3>
+                <div class="price-row">
+                  <span>Subtotal</span>
+                  <span id="cart-subtotal">₹0.00</span>
+                </div>
+                <div class="price-row">
+                  <span>Shipping</span>
+                  <span id="cart-shipping">₹0.00</span>
+                </div>
+                <div class="price-row">
+                  <span>GST (18%)</span>
+                  <span id="cart-tax">₹0.00</span>
+                </div>
+                <div class="price-row total">
+                  <span>Total</span>
+                  <span id="cart-total">₹0.00</span>
+                </div>
+                <a href="checkout.html" class="btn btn-orange btn-full btn-lg mt-16" id="checkout-btn">
+                  Proceed to Checkout →
+                </a>
+                <a href="index.html" class="btn btn-full mt-8"
+                   style="background:white;border:1px solid var(--border);font-size:13px">
+                  ← Continue Shopping
+                </a>
+                <div style="margin-top:14px;font-size:11px;color:var(--text-sub);text-align:center">
+                  🔒 Safe & Secure Checkout
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      Back to top
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Get to Know Us</h4>
+        <a href="#">About ShopEx</a>
+        <a href="#">Careers</a>
+        <a href="#">Press Releases</a>
+      </div>
+      <div class="footer-col">
+        <h4>Let Us Help You</h4>
+        <a href="customer.html?tab=orders">Your Orders</a>
+        <a href="#">Returns & Replacements</a>
+        <a href="#">Help</a>
+      </div>
+      <div class="footer-col">
+        <h4>Make Money with Us</h4>
+        <a href="#">Sell on ShopEx</a>
+        <a href="#">Advertise Your Products</a>
+      </div>
+      <div class="footer-col">
+        <h4>ShopEx Payment</h4>
+        <a href="#">Payment Methods</a>
+        <a href="#">ShopEx Gift Cards</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2025 ShopEx.com, Inc. or its affiliates
+    </div>
+  </footer>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+  <script>
+    // ── State ──
+    let currentTab = 'profile';
+    let allOrders  = [];
+    let wishItems  = [];
+    let cartItems  = [];
+
+    // ── On load ──
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (!Guards.requireCustomer()) return;
+
+      UI.updateHeader();
+      loadUserInfo();
+
+      // Check URL param for tab
+      const params = new URLSearchParams(location.search);
+      const tab = params.get('tab');
+      if (tab && ['profile','orders','wishlist','cart'].includes(tab)) {
+        switchTab(tab);
+      }
+
+      // Load badge counts in background
+      loadBadges();
+    });
+
+    // ── Load user info into sidebar + profile ──
+    function loadUserInfo() {
+      const user = Auth.getUser();
+      if (!user) return;
+
+      // Sidebar
+      const initials = (user.name || user.email || '?')
+        .split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      document.getElementById('user-avatar').textContent = initials;
+      document.getElementById('user-display-name').textContent = user.name || 'User';
+      document.getElementById('user-display-email').textContent = user.email || '';
+
+      // Profile fields
+      document.getElementById('pf-name').textContent    = user.name || '—';
+      document.getElementById('pf-email').textContent   = user.email || '—';
+      document.getElementById('pf-role').textContent    = (user.role || 'customer').charAt(0).toUpperCase() + (user.role || 'customer').slice(1);
+      document.getElementById('pf-created').textContent = user.createdAt ? UI.formatDate(user.createdAt) : '—';
+
+      // Edit form pre-fill
+      document.getElementById('edit-name').value  = user.name  || '';
+      document.getElementById('edit-email').value = user.email || '';
+    }
+
+    // ── Tab switching ──
+    function switchTab(tab) {
+      currentTab = tab;
+
+      // Update nav
+      ['profile','orders','wishlist','cart'].forEach(t => {
+        document.getElementById('nav-' + t)?.classList.toggle('active', t === tab);
+        document.getElementById('section-' + t)?.classList.toggle('active', t === tab);
+      });
+
+      // Lazy-load section
+      if (tab === 'orders')   loadOrders();
+      if (tab === 'wishlist') loadWishlist();
+      if (tab === 'cart')     loadCart();
+    }
+
+    // ── Profile edit toggle ──
+    function toggleEditForm() {
+      const form    = document.getElementById('profile-edit-form');
+      const display = document.getElementById('profile-display');
+      const hidden  = form.classList.contains('hidden');
+      form.classList.toggle('hidden', !hidden);
+      display.classList.toggle('hidden', hidden);
+    }
+
+    // ── Save profile ──
+    async function saveProfile() {
+      const name = document.getElementById('edit-name').value.trim();
+      if (!name) { UI.toast('Please enter your name', 'warning'); return; }
+
+      try {
+        UI.showLoading();
+        const user = Auth.getUser();
+        const updated = { ...user, name };
+        await UserAPI.update(user.uid, updated);
+        Auth.save(Auth.getToken(), updated);
+        loadUserInfo();
+        toggleEditForm();
+        UI.toast('Profile updated successfully', 'success');
+      } catch (e) {
+        UI.toast(e.message || 'Failed to update profile', 'error');
+      } finally {
+        UI.hideLoading();
+      }
+    }
+
+    // ── Load badges (counts) ──
+    async function loadBadges() {
+      try {
+        const [orders, wish, cart] = await Promise.all([
+          OrderAPI.getUserOrders(),
+          WishlistAPI.get(),
+          CartAPI.get(),
+        ]);
+        allOrders = orders;
+        wishItems = wish;
+        cartItems = cart;
+
+        // Update stat cards
+        document.getElementById('stat-orders').textContent   = orders.length;
+        document.getElementById('stat-wishlist').textContent = wish.length;
+        document.getElementById('stat-cart').textContent     = CartAPI.getCount(cart);
+
+        // Update nav badges
+        setBadge('orders-badge',   orders.length);
+        setBadge('wishlist-badge', wish.length);
+        setBadge('cart-badge-nav', CartAPI.getCount(cart));
+
+        CartAPI.updateBadge(cart);
+      } catch (e) { console.warn('Badge load failed', e); }
+    }
+
+    function setBadge(id, count) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = count;
+      el.classList.toggle('hidden', count === 0);
+    }
+
+    // ════════════════════════
+    // ORDERS
+    // ════════════════════════
+    async function loadOrders() {
+      document.getElementById('orders-loading').classList.remove('hidden');
+      document.getElementById('orders-empty').classList.add('hidden');
+      document.getElementById('orders-list').innerHTML = '';
+
+      try {
+        const orders = await OrderAPI.getUserOrders();
+        allOrders = orders;
+        document.getElementById('orders-loading').classList.add('hidden');
+        setBadge('orders-badge', orders.length);
+        document.getElementById('stat-orders').textContent = orders.length;
+
+        if (!orders.length) {
+          document.getElementById('orders-empty').classList.remove('hidden');
+          return;
+        }
+
+        document.getElementById('orders-list').innerHTML = orders.map(renderOrderCard).join('');
+      } catch (e) {
+        document.getElementById('orders-loading').classList.add('hidden');
+        UI.toast('Failed to load orders', 'error');
+      }
+    }
+
+    function renderOrderCard(order) {
+      const items    = order.items || [];
+      const thumbs   = items.slice(0, 3).map(i =>
+        `<img class="order-item-thumb" src="${i.imageUrl || 'https://placehold.co/56x56?text=📦'}" alt="${i.name}" title="${i.name}">`
+      ).join('');
+      const extra    = items.length > 3 ? `<div class="order-item-more">+${items.length - 3}</div>` : '';
+
+      return `
+      <div class="order-card">
+        <div class="order-card-header">
+          <div class="order-meta">
+            <div class="order-meta-item">
+              <span class="meta-label">Order ID</span>
+              <span class="meta-value">#${order.id?.slice(0, 12).toUpperCase()}</span>
+            </div>
+            <div class="order-meta-item">
+              <span class="meta-label">Placed On</span>
+              <span class="meta-value">${UI.formatDate(order.createdAt)}</span>
+            </div>
+            <div class="order-meta-item">
+              <span class="meta-label">Total</span>
+              <span class="meta-value">${UI.formatPrice(order.total || 0)}</span>
+            </div>
+            <div class="order-meta-item">
+              <span class="meta-label">Items</span>
+              <span class="meta-value">${items.length}</span>
+            </div>
+          </div>
+          ${UI.statusBadge(order.status || 'Pending')}
+        </div>
+        <div class="order-card-body">
+          ${thumbs}${extra}
+          <div style="flex:1;font-size:13px;color:var(--text-sub)">
+            ${items.slice(0,2).map(i =>
+              `<div style="margin-bottom:3px">${UI.truncate(i.name, 50)} × ${i.qty}</div>`
+            ).join('')}
+            ${items.length > 2 ? `<div>…and ${items.length - 2} more item(s)</div>` : ''}
+          </div>
+        </div>
+        <div class="order-card-footer">
+          <a href="order-detail.html?id=${order.id}" class="btn btn-primary btn-sm">
+            View Order Details →
+          </a>
+        </div>
+      </div>`;
+    }
+
+    // ════════════════════════
+    // WISHLIST
+    // ════════════════════════
+    async function loadWishlist() {
+      document.getElementById('wishlist-loading').classList.remove('hidden');
+      document.getElementById('wishlist-empty').classList.add('hidden');
+      document.getElementById('wishlist-grid').innerHTML = '';
+
+      try {
+        const items = await WishlistAPI.get();
+        wishItems = items;
+        document.getElementById('wishlist-loading').classList.add('hidden');
+        setBadge('wishlist-badge', items.length);
+        document.getElementById('stat-wishlist').textContent = items.length;
+
+        const label = document.getElementById('wishlist-count-label');
+        label.textContent = items.length ? `${items.length} item${items.length !== 1 ? 's' : ''}` : '';
+
+        if (!items.length) {
+          document.getElementById('wishlist-empty').classList.remove('hidden');
+          return;
+        }
+
+        document.getElementById('wishlist-grid').innerHTML = items.map(renderWishCard).join('');
+      } catch (e) {
+        document.getElementById('wishlist-loading').classList.add('hidden');
+        UI.toast('Failed to load wishlist', 'error');
+      }
+    }
+
+    function renderWishCard(item) {
+      return `
+      <div class="wishlist-card" id="wish-${item.productId}">
+        <button class="wishlist-remove-btn" onclick="removeWishItem('${item.productId}')" title="Remove">✕</button>
+        <img class="wishlist-card-img"
+             src="${item.imageUrl || 'https://placehold.co/180x180?text=📦'}"
+             alt="${item.name}"
+             onclick="window.location='product.html?id=${item.productId}'"
+             loading="lazy">
+        <div class="wishlist-card-body">
+          <div class="wishlist-card-title"
+               onclick="window.location='product.html?id=${item.productId}'">${item.name}</div>
+          <div class="wishlist-card-price">${UI.formatPrice(item.price || 0)}</div>
+        </div>
+        <div class="wishlist-card-footer">
+          <button class="btn btn-add-cart btn-sm" style="flex:1;border-radius:4px"
+                  onclick="addWishToCart('${item.productId}')">
+            🛒 Add to Cart
+          </button>
+        </div>
+      </div>`;
+    }
+
+    async function removeWishItem(productId) {
+      try {
+        const uid   = Auth.getUser().uid;
+        const items = await WishlistAPI.get();
+        const updated = items.filter(i => i.productId !== productId);
+        await FS.set(`wishlists/${uid}`, { items: updated, updatedAt: new Date().toISOString() });
+        document.getElementById('wish-' + productId)?.remove();
+        wishItems = updated;
+        setBadge('wishlist-badge', updated.length);
+        document.getElementById('stat-wishlist').textContent = updated.length;
+        document.getElementById('wishlist-count-label').textContent =
+          updated.length ? `${updated.length} item${updated.length !== 1 ? 's' : ''}` : '';
+        if (!updated.length) document.getElementById('wishlist-empty').classList.remove('hidden');
+        UI.toast('Removed from wishlist', 'info');
+      } catch (e) {
+        UI.toast('Failed to remove item', 'error');
+      }
+    }
+
+    async function addWishToCart(productId) {
+      try {
+        UI.showLoading();
+        const product = await ProductAPI.get(productId);
+        if (!product) { UI.toast('Product not found', 'error'); return; }
+        if (product.stock <= 0) { UI.toast('Out of stock', 'warning'); return; }
+        const items = await CartAPI.add(product);
+        setBadge('cart-badge-nav', CartAPI.getCount(items));
+        document.getElementById('stat-cart').textContent = CartAPI.getCount(items);
+        UI.toast(`${UI.truncate(product.name, 30)} added to cart!`, 'success');
+      } catch (e) {
+        UI.toast(e.message || 'Failed to add to cart', 'error');
+      } finally {
+        UI.hideLoading();
+      }
+    }
+
+    // ════════════════════════
+    // CART
+    // ════════════════════════
+    async function loadCart() {
+      document.getElementById('cart-loading').classList.remove('hidden');
+      document.getElementById('cart-empty').classList.add('hidden');
+      document.getElementById('cart-content').classList.add('hidden');
+
+      try {
+        const items = await CartAPI.get();
+        cartItems = items;
+        document.getElementById('cart-loading').classList.add('hidden');
+        CartAPI.updateBadge(items);
+        setBadge('cart-badge-nav', CartAPI.getCount(items));
+        document.getElementById('stat-cart').textContent = CartAPI.getCount(items);
+
+        if (!items.length) {
+          document.getElementById('cart-empty').classList.remove('hidden');
+          return;
+        }
+
+        renderCart(items);
+        document.getElementById('cart-content').classList.remove('hidden');
+      } catch (e) {
+        document.getElementById('cart-loading').classList.add('hidden');
+        UI.toast('Failed to load cart', 'error');
+      }
+    }
+
+    function renderCart(items) {
+      const count    = CartAPI.getCount(items);
+      const subtotal = CartAPI.getTotal(items);
+      const shipping = OrderAPI.getShipping(subtotal);
+      const { tax, total } = OrderAPI.calcTotals(items, shipping);
+
+      document.getElementById('cart-items-count').textContent =
+        `${count} item${count !== 1 ? 's' : ''} in cart`;
+      document.getElementById('cart-subtotal').textContent = UI.formatPrice(subtotal);
+      document.getElementById('cart-shipping').textContent = shipping === 0
+        ? '<span style="color:var(--amazon-green)">FREE</span>'
+        : UI.formatPrice(shipping);
+      document.getElementById('cart-shipping').innerHTML = shipping === 0
+        ? '<span style="color:var(--amazon-green);font-weight:600">FREE</span>'
+        : UI.formatPrice(shipping);
+      document.getElementById('cart-tax').textContent   = UI.formatPrice(tax);
+      document.getElementById('cart-total').textContent = UI.formatPrice(total);
+
+      document.getElementById('cart-items-container').innerHTML = items.map(renderCartItem).join('');
+    }
+
+    function renderCartItem(item) {
+      return `
+      <div class="cart-item-card" id="cart-item-${item.productId}">
+        <img class="cart-item-card-img"
+             src="${item.imageUrl || 'https://placehold.co/100x100?text=📦'}"
+             alt="${item.name}"
+             onclick="window.location='product.html?id=${item.productId}'"
+             loading="lazy">
+        <div class="cart-item-card-info">
+          <div class="cart-item-card-title"
+               onclick="window.location='product.html?id=${item.productId}'">${item.name}</div>
+          <div class="cart-item-card-price">${UI.formatPrice(item.price)}</div>
+          <div class="cart-item-actions">
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty('${item.productId}', ${item.qty - 1})">−</button>
+              <span class="qty-num">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${item.productId}', ${item.qty + 1})"
+                      ${item.qty >= (item.stock || 99) ? 'disabled style="opacity:.4"' : ''}>+</button>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removeCartItem('${item.productId}')">
+              🗑️ Remove
+            </button>
+          </div>
+          <div class="cart-item-subtotal">
+            Subtotal: <strong>${UI.formatPrice(item.price * item.qty)}</strong>
+            ${item.stock <= 5 && item.stock > 0 ? `<span style="color:var(--amazon-red);margin-left:8px">Only ${item.stock} left!</span>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    async function changeQty(productId, newQty) {
+      try {
+        if (newQty <= 0) { removeCartItem(productId); return; }
+        const items = await CartAPI.updateQty(productId, newQty);
+        cartItems = items;
+        renderCart(items);
+        setBadge('cart-badge-nav', CartAPI.getCount(items));
+        document.getElementById('stat-cart').textContent = CartAPI.getCount(items);
+        if (!items.length) {
+          document.getElementById('cart-content').classList.add('hidden');
+          document.getElementById('cart-empty').classList.remove('hidden');
+        }
+      } catch (e) { UI.toast('Failed to update quantity', 'error'); }
+    }
+
+    async function removeCartItem(productId) {
+      try {
+        const items = await CartAPI.remove(productId);
+        cartItems = items;
+        if (!items.length) {
+          document.getElementById('cart-content').classList.add('hidden');
+          document.getElementById('cart-empty').classList.remove('hidden');
+        } else {
+          renderCart(items);
+        }
+        setBadge('cart-badge-nav', CartAPI.getCount(items));
+        document.getElementById('stat-cart').textContent = CartAPI.getCount(items);
+        UI.toast('Item removed from cart', 'info');
+      } catch (e) { UI.toast('Failed to remove item', 'error'); }
+    }
+
+    // ── Search ──
+    function doSearch() {
+      const q = document.getElementById('search-input').value.trim();
+      if (q) window.location.href = `index.html?search=${encodeURIComponent(q)}`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | ShopEx</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { background: var(--off-white); }
+
+    /* ── Admin Header ── */
+    .admin-header {
+      background: var(--amazon-dark);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .admin-header-logo {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--white);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .admin-header-logo span { color: var(--amazon-orange); }
+    .admin-header-badge {
+      background: rgba(255,153,0,.2);
+      border: 1px solid rgba(255,153,0,.4);
+      color: var(--amazon-orange);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      letter-spacing: 1px;
+    }
+    .admin-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--gray-light);
+      font-size: 13px;
+    }
+
+    /* ── Layout ── */
+    .admin-layout { display: flex; min-height: calc(100vh - 56px); }
+
+    .admin-sidebar {
+      width: 220px;
+      background: var(--amazon-mid);
+      flex-shrink: 0;
+      padding: 12px 0;
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+    }
+    .admin-sidebar-section {
+      padding: 8px 12px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gray-mid);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .admin-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 20px;
+      color: var(--gray-light);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+    }
+    .admin-nav-link:hover { background: var(--amazon-light); color: var(--white); text-decoration: none; }
+    .admin-nav-link.active { background: rgba(255,153,0,.15); color: var(--amazon-orange); border-left-color: var(--amazon-orange); font-weight: 700; }
+    .admin-nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .admin-main { flex: 1; padding: 24px; background: var(--off-white); overflow-x: hidden; }
+
+    /* ── Stat Cards ── */
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: box-shadow var(--transition);
+    }
+    .stat-card:hover { box-shadow: var(--shadow-hover); }
+    .stat-icon  { font-size: 30px; margin-bottom: 8px; }
+    .stat-value { font-size: 28px; font-weight: 700; }
+    .stat-label { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+
+    /* ── Section Title ── */
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-hdr h2 {
+      font-size: 20px;
+      font-weight: 700;
+      border-left: 4px solid var(--amazon-orange);
+      padding-left: 10px;
+    }
+
+    /* ── Table ── */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--white);
+    }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th {
+      background: var(--off-white);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #fafafa; }
+
+    /* ── Product Add/Edit Form ── */
+    .product-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) { .product-form-grid { grid-template-columns: 1fr; } }
+    .product-form-full { grid-column: 1 / -1; }
+
+    /* ── Search Bar (admin) ── */
+    .admin-search {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 13px;
+      width: 240px;
+      outline: none;
+    }
+    .admin-search:focus { border-color: var(--amazon-orange); }
+
+    /* ── Product Image Preview ── */
+    .img-preview {
+      width: 48px; height: 48px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      background: white;
+    }
+
+    /* ── Order Status Select ── */
+    .status-select {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-size: 12px;
+      background: var(--white);
+      cursor: pointer;
+    }
+
+    /* ── Loading row ── */
+    .loading-row td { text-align: center; padding: 40px; color: var(--text-sub); }
+
+    /* ── User avatar ── */
+    .user-avatar-sm {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--amazon-orange), #e65c00);
+      color: white;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 860px) {
+      .admin-layout { flex-direction: column; }
+      .admin-sidebar {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        padding: 8px;
+        position: static;
+        height: auto;
+      }
+      .admin-nav-link { flex: 1; min-width: 100px; justify-content: center; padding: 10px; border-left: none; border-bottom: 3px solid transparent; }
+      .admin-nav-link.active { border-bottom-color: var(--amazon-orange); border-left: none; }
+      .admin-sidebar-section { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════ ADMIN HEADER ════════════════ -->
+  <header class="admin-header">
+    <a class="admin-header-logo" href="admin.html">
+      Shop<span>Ex</span>
+      <span class="admin-header-badge">ADMIN</span>
+    </a>
+    <div class="admin-header-right">
+      <span id="admin-name">Admin</span>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.2)"
+              onclick="AuthFlow.logoutAdmin()">
+        🚪 Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- ════════════════ LAYOUT ════════════════ -->
+  <div class="admin-layout">
+
+    <!-- Sidebar -->
+    <nav class="admin-sidebar">
+      <div class="admin-sidebar-section">Main</div>
+      <button class="admin-nav-link active" onclick="switchSection('dashboard')" id="nav-dashboard">
+        <span class="admin-nav-icon">📊</span> Dashboard
+      </button>
+      <button class="admin-nav-link" onclick="switchSection('products')" id="nav-products">
+        <span class="admin-nav-icon">📦</span> Products
+      </button>
+      <div class="admin-sidebar-section">Commerce</div>
+      <button class="admin-nav-link" onclick="switchSection('orders')" id="nav-orders">
+        <span class="admin-nav-icon">🧾</span> Orders
+      </button>
+      <button class="admin-nav-link" onclick="switchSection('users')" id="nav-users">
+        <span class="admin-nav-icon">👥</span> Users
+      </button>
+      <div class="admin-sidebar-section">Tools</div>
+      <button class="admin-nav-link" onclick="seedProducts()" id="nav-seed">
+        <span class="admin-nav-icon">🌱</span> Seed Products
+      </button>
+      <a class="admin-nav-link" href="index.html" target="_blank">
+        <span class="admin-nav-icon">🛍️</span> View Store
+      </a>
+    </nav>
+
+    <!-- Main -->
+    <main class="admin-main">
+
+      <!-- ══ DASHBOARD ══ -->
+      <section id="section-dashboard" class="admin-section">
+        <div class="section-hdr">
+          <h2>Dashboard Overview</h2>
+          <span style="font-size:12px;color:var(--text-sub)" id="last-updated"></span>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-value text-orange" id="stat-products">—</div>
+            <div class="stat-label">Total Products</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🧾</div>
+            <div class="stat-value" style="color:var(--amazon-blue)" id="stat-orders">—</div>
+            <div class="stat-label">Total Orders</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value text-green" id="stat-revenue">—</div>
+            <div class="stat-label">Total Revenue</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="stat-users">—</div>
+            <div class="stat-label">Registered Users</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value" style="color:#856404" id="stat-pending">—</div>
+            <div class="stat-label">Pending Orders</div>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="card" style="margin-bottom:20px">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:14px">🧾 Recent Orders</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-orders">
+                <tr class="loading-row"><td colspan="5"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Low Stock -->
+        <div class="card">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:14px">⚠️ Low Stock Products</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Product</th><th>Category</th><th>Stock</th><th>Price</th><th>Action</th></tr>
+              </thead>
+              <tbody id="dash-low-stock">
+                <tr class="loading-row"><td colspan="5"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PRODUCTS ══ -->
+      <section id="section-products" class="admin-section hidden">
+        <div class="section-hdr">
+          <h2>Product Management</h2>
+          <button class="btn btn-orange" onclick="openProductModal()">➕ Add Product</button>
+        </div>
+
+        <!-- Filters -->
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+          <input class="admin-search" type="text" id="prod-search"
+                 placeholder="🔍 Search products…" oninput="renderProductsTable()">
+          <select class="sort-select" id="prod-cat-filter" onchange="renderProductsTable()">
+            <option value="">All Categories</option>
+            <option>Electronics</option><option>Clothing</option><option>Books</option>
+            <option>Kitchen</option><option>Footwear</option><option>Home</option>
+          </select>
+          <span id="prod-count" style="font-size:13px;color:var(--text-sub)"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Rating</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody">
+              <tr class="loading-row"><td colspan="7"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══ ORDERS ══ -->
+      <section id="section-orders" class="admin-section hidden">
+        <div class="section-hdr">
+          <h2>Order Management</h2>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+          <input class="admin-search" type="text" id="order-search"
+                 placeholder="🔍 Search by ID or customer…" oninput="renderOrdersTable()">
+          <select class="sort-select" id="order-status-filter" onchange="renderOrdersTable()">
+            <option value="">All Statuses</option>
+            <option>Pending</option><option>Processing</option>
+            <option>Shipped</option><option>Delivered</option><option>Cancelled</option>
+          </select>
+          <span id="order-count" style="font-size:13px;color:var(--text-sub)"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody">
+              <tr class="loading-row"><td colspan="7"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══ USERS ══ -->
+      <section id="section-users" class="admin-section hidden">
+        <div class="section-hdr">
+          <h2>User Management</h2>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+          <input class="admin-search" type="text" id="user-search"
+                 placeholder="🔍 Search users…" oninput="renderUsersTable()">
+          <span id="user-count" style="font-size:13px;color:var(--text-sub)"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Joined</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr class="loading-row"><td colspan="6"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ════════════ PRODUCT MODAL ════════════ -->
+  <div id="product-modal" class="modal-overlay hidden">
+    <div class="modal" style="max-width:660px">
+      <div class="modal-header">
+        <h3 id="modal-title">Add Product</h3>
+        <button class="modal-close" onclick="closeProductModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-product-id">
+        <div class="product-form-grid">
+          <div class="form-group">
+            <label class="form-label">Product Name *</label>
+            <input class="form-input" type="text" id="f-name" placeholder="e.g. iPhone 15 Pro">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Brand</label>
+            <input class="form-input" type="text" id="f-brand" placeholder="e.g. Apple">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select class="form-select" id="f-cat">
+              <option value="">Select…</option>
+              <option>Electronics</option><option>Clothing</option><option>Books</option>
+              <option>Kitchen</option><option>Footwear</option><option>Home</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price (₹) *</label>
+            <input class="form-input" type="number" id="f-price" min="0" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Original Price (₹)</label>
+            <input class="form-input" type="number" id="f-orig-price" min="0" placeholder="Optional MRP">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stock *</label>
+            <input class="form-input" type="number" id="f-stock" min="0" placeholder="0">
+          </div>
+          <div class="form-group product-form-full">
+            <label class="form-label">Image URL</label>
+            <input class="form-input" type="url" id="f-img" placeholder="https://…" oninput="previewImg()">
+            <img id="f-img-preview" style="width:80px;height:80px;object-fit:contain;border:1px solid var(--border);border-radius:4px;margin-top:8px;display:none">
+          </div>
+          <div class="form-group product-form-full">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="f-desc" rows="3" placeholder="Describe the product…"></textarea>
+          </div>
+          <div class="form-group product-form-full">
+            <label class="form-label">Specifications (JSON format)</label>
+            <textarea class="form-textarea" id="f-specs" rows="3"
+                      placeholder='{"Display": "6.7 inch", "RAM": "8GB"}'></textarea>
+            <div class="form-hint">Enter as JSON object, e.g. {"Color": "Black", "Weight": "200g"}</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" onclick="closeProductModal()">Cancel</button>
+        <button class="btn btn-orange" onclick="saveProduct()">💾 Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ ORDER DETAIL MODAL ════════════ -->
+  <div id="order-modal" class="modal-overlay hidden">
+    <div class="modal" style="max-width:600px">
+      <div class="modal-header">
+        <h3>Order Details</h3>
+        <button class="modal-close" onclick="UI.closeModal('order-modal')">✕</button>
+      </div>
+      <div class="modal-body" id="order-modal-body">
+        <!-- filled dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    // ── State ──
+    let allProducts = [];
+    let allOrders   = [];
+    let allUsers    = [];
+    let currentSection = 'dashboard';
+
+    // ── Init ──
+    async function init() {
+      if (!Guards.requireAdmin()) return;
+
+      const user = Auth.getUser();
+      document.getElementById('admin-name').textContent =
+        `👤 ${user?.name || user?.email || 'Admin'}`;
+
+      document.getElementById('last-updated').textContent =
+        `Last updated: ${UI.formatDate(new Date().toISOString())}`;
+
+      await Promise.all([loadProducts(), loadOrders(), loadUsers()]);
+      renderDashboard();
+    }
+
+    // ── Data Loaders ──
+    async function loadProducts() {
+      try { allProducts = await ProductAPI.getAll(); } catch { allProducts = []; }
+    }
+    async function loadOrders() {
+      try { allOrders = await OrderAPI.getAll(); } catch { allOrders = []; }
+    }
+    async function loadUsers() {
+      try { allUsers = await UserAPI.getAll(); } catch { allUsers = []; }
+    }
+
+    // ── Section Switch ──
+    function switchSection(id) {
+      currentSection = id;
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`section-${id}`).classList.remove('hidden');
+      document.querySelectorAll('.admin-nav-link').forEach(l => l.classList.remove('active'));
+      document.getElementById(`nav-${id}`)?.classList.add('active');
+
+      if (id === 'products') renderProductsTable();
+      if (id === 'orders')   renderOrdersTable();
+      if (id === 'users')    renderUsersTable();
+    }
+
+    // ── DASHBOARD ──
+    function renderDashboard() {
+      const customers = allUsers.filter(u => u.role !== 'admin');
+      const revenue   = allOrders
+        .filter(o => o.status !== 'Cancelled')
+        .reduce((s, o) => s + (parseFloat(o.total) || 0), 0);
+      const pending   = allOrders.filter(o => o.status === 'Pending').length;
+
+      document.getElementById('stat-products').textContent = allProducts.length;
+      document.getElementById('stat-orders').textContent   = allOrders.length;
+      document.getElementById('stat-revenue').textContent  = `₹${Math.round(revenue).toLocaleString('en-IN')}`;
+      document.getElementById('stat-users').textContent    = customers.length;
+      document.getElementById('stat-pending').textContent  = pending;
+
+      // Recent orders
+      const recentTbody = document.getElementById('dash-recent-orders');
+      const recent = allOrders.slice(0, 8);
+      if (!recent.length) {
+        recentTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-sub)">No orders yet</td></tr>';
+      } else {
+        recentTbody.innerHTML = recent.map(o => `
+          <tr>
+            <td><code style="font-size:11px">${o.id?.slice(0,8)}…</code></td>
+            <td>${o.billing?.name || '—'}</td>
+            <td>${UI.formatDate(o.createdAt)}</td>
+            <td>${UI.formatPrice(o.total || 0)}</td>
+            <td>${UI.statusBadge(o.status)}</td>
+          </tr>`).join('');
+      }
+
+      // Low stock (≤ 10)
+      const lowStock = allProducts.filter(p => (p.stock || 0) <= 10)
+        .sort((a, b) => a.stock - b.stock).slice(0, 8);
+      const lowTbody = document.getElementById('dash-low-stock');
+      if (!lowStock.length) {
+        lowTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--amazon-green)">✅ All products well-stocked</td></tr>';
+      } else {
+        lowTbody.innerHTML = lowStock.map(p => `
+          <tr>
+            <td>${UI.truncate(p.name, 40)}</td>
+            <td>${p.category || '—'}</td>
+            <td><strong style="color:${p.stock <= 3 ? 'var(--amazon-red)' : 'var(--amazon-orange)'}">${p.stock}</strong></td>
+            <td>${UI.formatPrice(p.price)}</td>
+            <td>
+              <button class="btn btn-sm btn-primary" onclick="editProduct('${p.id}')">Edit</button>
+            </td>
+          </tr>`).join('');
+      }
+    }
+
+    // ── PRODUCTS TABLE ──
+    function renderProductsTable() {
+      const q   = document.getElementById('prod-search').value.toLowerCase();
+      const cat = document.getElementById('prod-cat-filter').value;
+      let list  = [...allProducts];
+      if (q)   list = list.filter(p => p.name?.toLowerCase().includes(q) || p.brand?.toLowerCase().includes(q));
+      if (cat) list = list.filter(p => p.category === cat);
+
+      document.getElementById('prod-count').textContent = `${list.length} products`;
+
+      const tbody = document.getElementById('products-tbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-sub)">No products found</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(p => `
+        <tr>
+          <td>
+            <img class="img-preview" src="${p.imageUrl || p.images?.[0] || 'https://placehold.co/48x48?text=?'}"
+                 alt="${p.name}" onerror="this.src='https://placehold.co/48x48?text=?'">
+          </td>
+          <td>
+            <div style="font-weight:500;max-width:200px">${UI.truncate(p.name, 45)}</div>
+            <div style="font-size:11px;color:var(--text-sub)">${p.brand || ''}</div>
+          </td>
+          <td><span class="badge" style="background:var(--off-white);color:var(--text-main)">${p.category || '—'}</span></td>
+          <td>
+            <div style="font-weight:700">${UI.formatPrice(p.price)}</div>
+            ${p.originalPrice ? `<div style="font-size:11px;color:var(--text-sub);text-decoration:line-through">₹${p.originalPrice}</div>` : ''}
+          </td>
+          <td>
+            <span style="font-weight:700;color:${p.stock <= 3 ? 'var(--amazon-red)' : p.stock <= 10 ? 'var(--amazon-orange)' : 'var(--amazon-green)'}">
+              ${p.stock || 0}
+            </span>
+          </td>
+          <td><span style="color:var(--amazon-orange)">★</span> ${(p.ratings || 0).toFixed(1)} (${p.reviewCount || 0})</td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm btn-primary" onclick="editProduct('${p.id}')">✏️ Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.id}', '${UI.truncate(p.name,20).replace(/'/g,"\\'")}')">🗑️</button>
+            </div>
+          </td>
+        </tr>`).join('');
+    }
+
+    // ── ORDERS TABLE ──
+    function renderOrdersTable() {
+      const q      = document.getElementById('order-search').value.toLowerCase();
+      const status = document.getElementById('order-status-filter').value;
+      let list     = [...allOrders];
+      if (q)      list = list.filter(o => o.id?.toLowerCase().includes(q) || o.billing?.name?.toLowerCase().includes(q) || o.userId?.toLowerCase().includes(q));
+      if (status) list = list.filter(o => o.status === status);
+
+      document.getElementById('order-count').textContent = `${list.length} orders`;
+
+      const tbody = document.getElementById('orders-tbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-sub)">No orders found</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(o => `
+        <tr>
+          <td>
+            <code style="font-size:11px;color:var(--amazon-blue);cursor:pointer"
+                  onclick="viewOrder('${o.id}')">${o.id?.slice(0,10)}…</code>
+          </td>
+          <td>${o.billing?.name || '—'}</td>
+          <td>${UI.formatDate(o.createdAt)}</td>
+          <td>${(o.items || []).length} item${(o.items || []).length !== 1 ? 's' : ''}</td>
+          <td>${UI.formatPrice(o.total || 0)}</td>
+          <td>${UI.statusBadge(o.status)}</td>
+          <td>
+            <div style="display:flex;gap:6px;align-items:center">
+              <select class="status-select" onchange="updateOrderStatus('${o.id}', this.value)">
+                ${['Pending','Processing','Shipped','Delivered','Cancelled'].map(s =>
+                  `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+              <button class="btn btn-sm btn-primary" onclick="viewOrder('${o.id}')">👁</button>
+            </div>
+          </td>
+        </tr>`).join('');
+    }
+
+    // ── USERS TABLE ──
+    function renderUsersTable() {
+      const q    = document.getElementById('user-search').value.toLowerCase();
+      let list   = [...allUsers];
+      if (q) list = list.filter(u => u.name?.toLowerCase().includes(q) || u.email?.toLowerCase().includes(q));
+
+      document.getElementById('user-count').textContent = `${list.length} users`;
+
+      const tbody = document.getElementById('users-tbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-sub)">No users found</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(u => `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="user-avatar-sm">${(u.name || u.email || 'U')[0].toUpperCase()}</div>
+              <div style="font-weight:500">${u.name || '—'}</div>
+            </div>
+          </td>
+          <td style="color:var(--text-sub)">${u.email || '—'}</td>
+          <td>
+            <span class="badge ${u.role === 'admin' ? 'badge-shipped' : 'badge-instock'}">
+              ${u.role || 'customer'}
+            </span>
+          </td>
+          <td style="font-size:12px;color:var(--text-sub)">${UI.formatDate(u.createdAt)}</td>
+          <td>
+            ${u.disabled
+              ? '<span class="badge badge-cancelled">Disabled</span>'
+              : '<span class="badge badge-instock">Active</span>'}
+          </td>
+          <td>
+            <button class="btn btn-sm ${u.disabled ? 'btn-primary' : 'btn-danger'}"
+                    onclick="toggleUserStatus('${u.id}', ${!!u.disabled})">
+              ${u.disabled ? '✅ Enable' : '🚫 Disable'}
+            </button>
+          </td>
+        </tr>`).join('');
+    }
+
+    // ── PRODUCT CRUD ──
+    function openProductModal(product = null) {
+      document.getElementById('modal-title').textContent = product ? 'Edit Product' : 'Add New Product';
+      document.getElementById('edit-product-id').value  = product?.id || '';
+      document.getElementById('f-name').value           = product?.name || '';
+      document.getElementById('f-brand').value          = product?.brand || '';
+      document.getElementById('f-cat').value            = product?.category || '';
+      document.getElementById('f-price').value          = product?.price || '';
+      document.getElementById('f-orig-price').value     = product?.originalPrice || '';
+      document.getElementById('f-stock').value          = product?.stock ?? '';
+      document.getElementById('f-img').value            = product?.imageUrl || '';
+      document.getElementById('f-desc').value           = product?.description || '';
+      document.getElementById('f-specs').value          = product?.specs ? JSON.stringify(product.specs, null, 2) : '';
+      previewImg();
+      UI.openModal('product-modal');
+    }
+
+    function closeProductModal() {
+      UI.closeModal('product-modal');
+    }
+
+    function previewImg() {
+      const url = document.getElementById('f-img').value.trim();
+      const prev = document.getElementById('f-img-preview');
+      if (url) { prev.src = url; prev.style.display = 'block'; }
+      else { prev.style.display = 'none'; }
+    }
+
+    async function saveProduct() {
+      const name  = document.getElementById('f-name').value.trim();
+      const cat   = document.getElementById('f-cat').value;
+      const price = parseFloat(document.getElementById('f-price').value);
+      const stock = parseInt(document.getElementById('f-stock').value);
+
+      if (!name)      { UI.toast('Product name is required', 'warning'); return; }
+      if (!cat)       { UI.toast('Category is required', 'warning'); return; }
+      if (isNaN(price)) { UI.toast('Valid price is required', 'warning'); return; }
+      if (isNaN(stock)) { UI.toast('Valid stock is required', 'warning'); return; }
+
+      let specs = {};
+      const specsRaw = document.getElementById('f-specs').value.trim();
+      if (specsRaw) {
+        try { specs = JSON.parse(specsRaw); }
+        catch { UI.toast('Specs must be valid JSON', 'warning'); return; }
+      }
+
+      const data = {
+        name,
+        brand:         document.getElementById('f-brand').value.trim(),
+        category:      cat,
+        price,
+        originalPrice: parseFloat(document.getElementById('f-orig-price').value) || null,
+        stock,
+        imageUrl:      document.getElementById('f-img').value.trim(),
+        images:        [document.getElementById('f-img').value.trim()].filter(Boolean),
+        description:   document.getElementById('f-desc').value.trim(),
+        specs,
+      };
+
+      try {
+        UI.showLoading();
+        const editId = document.getElementById('edit-product-id').value;
+        if (editId) {
+          const existing = allProducts.find(p => p.id === editId);
+          await ProductAPI.update(editId, { ...existing, ...data });
+          UI.toast('Product updated!', 'success');
+        } else {
+          await ProductAPI.add(data);
+          UI.toast('Product added!', 'success');
+        }
+        closeProductModal();
+        await loadProducts();
+        renderProductsTable();
+        renderDashboard();
+      } catch (e) {
+        UI.toast(e.message || 'Failed to save product', 'error');
+      } finally {
+        UI.hideLoading();
+      }
+    }
+
+    function editProduct(id) {
+      const p = allProducts.find(p => p.id === id);
+      if (p) openProductModal(p);
+    }
+
+    async function deleteProduct(id, name) {
+      if (!confirm(`Delete "${name}"?\n\nThis action cannot be undone.`)) return;
+      try {
+        UI.showLoading();
+        await ProductAPI.delete(id);
+        UI.toast('Product deleted', 'info');
+        await loadProducts();
+        renderProductsTable();
+        renderDashboard();
+      } catch (e) {
+        UI.toast(e.message || 'Delete failed', 'error');
+      } finally {
+        UI.hideLoading();
+      }
+    }
+
+    // ── ORDER ACTIONS ──
+    async function updateOrderStatus(orderId, status) {
+      try {
+        await OrderAPI.updateStatus(orderId, status);
+        const idx = allOrders.findIndex(o => o.id === orderId);
+        if (idx >= 0) allOrders[idx].status = status;
+        UI.toast(`Order status updated to ${status}`, 'success');
+        renderDashboard();
+      } catch (e) {
+        UI.toast(e.message || 'Update failed', 'error');
+      }
+    }
+
+    async function viewOrder(orderId) {
+      const order = allOrders.find(o => o.id === orderId) || await OrderAPI.get(orderId);
+      if (!order) { UI.toast('Order not found', 'error'); return; }
+
+      const items = (order.items || []).map(i => `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+          <img src="${i.imageUrl || 'https://placehold.co/40x40?text=?'}"
+               style="width:40px;height:40px;object-fit:contain;border:1px solid var(--border);border-radius:4px;background:white">
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500">${i.name}</div>
+            <div style="font-size:12px;color:var(--text-sub)">Qty: ${i.qty} × ${UI.formatPrice(i.price)}</div>
+          </div>
+          <div style="font-weight:700">${UI.formatPrice(parseFloat(i.price) * i.qty)}</div>
+        </div>`).join('');
+
+      document.getElementById('order-modal-body').innerHTML = `
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <code style="font-size:12px;color:var(--amazon-blue)">${order.id}</code>
+            ${UI.statusBadge(order.status)}
+          </div>
+          <div style="font-size:12px;color:var(--text-sub)">Placed on ${UI.formatDate(order.createdAt)}</div>
+        </div>
+
+        <h4 style="font-size:13px;font-weight:700;margin-bottom:8px">Items</h4>
+        <div style="margin-bottom:14px">${items}</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div>
+            <h4 style="font-size:13px;font-weight:700;margin-bottom:6px">Billing Address</h4>
+            <div style="font-size:12px;color:var(--text-sub);line-height:1.7">
+              ${order.billing?.name || '—'}<br>
+              ${order.billing?.address1 || ''} ${order.billing?.address2 || ''}<br>
+              ${order.billing?.city || ''}, ${order.billing?.state || ''} ${order.billing?.zip || ''}<br>
+              ${order.billing?.country || ''}
+            </div>
+          </div>
+          <div>
+            <h4 style="font-size:13px;font-weight:700;margin-bottom:6px">Price Summary</h4>
+            <div style="font-size:12px;color:var(--text-sub);line-height:2">
+              Subtotal: ${UI.formatPrice(order.subtotal || 0)}<br>
+              Tax (GST): ${UI.formatPrice(order.tax || 0)}<br>
+              Shipping: ${order.shipping === 0 ? 'FREE' : UI.formatPrice(order.shipping || 0)}<br>
+              <strong style="color:var(--amazon-red);font-size:14px">Total: ${UI.formatPrice(order.total || 0)}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <h4 style="font-size:13px;font-weight:700;margin-bottom:8px">Update Status</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${['Pending','Processing','Shipped','Delivered','Cancelled'].map(s => `
+              <button class="btn btn-sm ${order.status === s ? 'btn-orange' : 'btn-primary'}"
+                      onclick="updateOrderStatus('${order.id}','${s}');UI.closeModal('order-modal');renderOrdersTable()">
+                ${s}
+              </button>`).join('')}
+          </div>
+        </div>`;
+
+      UI.openModal('order-modal');
+    }
+
+    // ── USER ACTIONS ──
+    async function toggleUserStatus(uid, currentlyDisabled) {
+      const action = currentlyDisabled ? 'enable' : 'disable';
+      if (!confirm(`Are you sure you want to ${action} this account?`)) return;
+      try {
+        UI.showLoading();
+        await UserAPI.setDisabled(uid, !currentlyDisabled);
+        const idx = allUsers.findIndex(u => u.id === uid);
+        if (idx >= 0) allUsers[idx].disabled = !currentlyDisabled;
+        UI.toast(`Account ${action}d`, 'success');
+        renderUsersTable();
+      } catch (e) {
+        UI.toast(e.message || 'Action failed', 'error');
+      } finally {
+        UI.hideLoading();
+      }
+    }
+
+    // ── SEED ──
+    async function seedProducts() {
+      if (!confirm('Seed 8 sample products into the database?\nThis may create duplicates if run multiple times.')) return;
+      try {
+        UI.showLoading();
+        const count = await SeedData.seed();
+        UI.toast(`✅ Seeded ${count} products!`, 'success');
+        await loadProducts();
+        if (currentSection === 'products') renderProductsTable();
+        renderDashboard();
+      } catch (e) {
+        UI.toast(e.message || 'Seed failed', 'error');
+      } finally {
+        UI.hideLoading();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product | ShopEx</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .product-page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* ── Product Top Section ── */
+    .product-top {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 24px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 860px) {
+      .product-top { grid-template-columns: 1fr; }
+      .product-buy-box { max-width: 100%; }
+    }
+
+    /* ── Image Gallery ── */
+    .img-col { width: 380px; flex-shrink: 0; }
+    @media (max-width: 860px) { .img-col { width: 100%; } }
+
+    .img-gallery { display: flex; gap: 10px; }
+    .img-thumbs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .img-thumb {
+      width: 56px; height: 56px;
+      object-fit: contain;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      padding: 3px;
+      transition: border-color var(--transition);
+    }
+    .img-thumb:hover, .img-thumb.active { border-color: var(--amazon-orange); }
+    .img-main-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      min-height: 320px;
+      background: white;
+      position: relative;
+    }
+    .img-main { max-height: 320px; max-width: 100%; object-fit: contain; transition: opacity .2s; }
+
+    /* ── Product Info ── */
+    .product-info-col { flex: 1; min-width: 0; }
+
+    .product-brand {
+      font-size: 13px;
+      color: var(--amazon-link);
+      margin-bottom: 4px;
+    }
+    .product-title {
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.35;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .product-rating-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .product-stars { color: var(--amazon-orange); font-size: 16px; }
+    .rating-count { color: var(--amazon-link); font-size: 13px; cursor: pointer; }
+    .rating-count:hover { text-decoration: underline; }
+
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    .product-price-block { margin-bottom: 14px; }
+    .price-was {
+      font-size: 13px;
+      color: var(--text-sub);
+      text-decoration: line-through;
+      margin-bottom: 2px;
+    }
+    .price-now {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--amazon-red);
+      line-height: 1;
+    }
+    .price-now sup { font-size: 16px; vertical-align: super; }
+    .price-save {
+      font-size: 13px;
+      color: var(--amazon-green);
+      margin-top: 4px;
+    }
+
+    .stock-status { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+    .stock-status.in  { color: var(--amazon-green); }
+    .stock-status.out { color: var(--amazon-red); }
+
+    .delivery-box {
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .delivery-box strong { color: var(--amazon-green); }
+
+    .product-specs-summary { font-size: 13px; color: var(--text-sub); }
+    .product-specs-summary li { padding: 2px 0; }
+    .product-specs-summary li::before { content: '• '; }
+
+    /* ── Buy Box ── */
+    .product-buy-box {
+      width: 240px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 1100px) { .product-buy-box { width: 200px; } }
+
+    .buy-box-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .buy-box-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--amazon-red);
+      margin-bottom: 8px;
+    }
+    .buy-box-stock { font-size: 16px; color: var(--amazon-green); font-weight: 600; margin-bottom: 10px; }
+    .buy-box-stock.out { color: var(--amazon-red); }
+    .buy-box-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 10px; }
+    .buy-box-row label { font-weight: 700; }
+
+    .qty-select {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-size: 13px;
+      background: var(--off-white);
+    }
+
+    .buy-box-btns { display: flex; flex-direction: column; gap: 8px; }
+
+    .secure-note {
+      font-size: 11px;
+      color: var(--text-sub);
+      text-align: center;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+
+    /* ── Tabs (Description / Specs / Reviews) ── */
+    .product-tabs-section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    /* ── Description ── */
+    .product-description {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-main);
+    }
+    .product-description p { margin-bottom: 10px; }
+
+    /* ── Specs Table ── */
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .specs-table tr:nth-child(even) td { background: var(--off-white); }
+    .specs-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .specs-table td:first-child {
+      font-weight: 700;
+      width: 180px;
+      color: var(--text-sub);
+    }
+
+    /* ── Reviews ── */
+    .reviews-summary {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      padding: 20px;
+      flex-wrap: wrap;
+    }
+    .reviews-big-rating {
+      text-align: center;
+      min-width: 100px;
+    }
+    .big-number { font-size: 52px; font-weight: 700; line-height: 1; }
+    .big-stars  { color: var(--amazon-orange); font-size: 18px; }
+    .big-sub    { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+
+    .rating-bars { flex: 1; min-width: 220px; }
+
+    .review-card {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .review-card:last-child { border-bottom: none; }
+    .review-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .reviewer-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--amazon-orange), #e65c00);
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .reviewer-name { font-weight: 700; font-size: 13px; }
+    .review-date   { font-size: 11px; color: var(--text-sub); }
+    .review-stars  { color: var(--amazon-orange); font-size: 14px; }
+    .review-body   { font-size: 13px; line-height: 1.6; color: var(--text-main); }
+
+    /* Write review form */
+    .write-review-section {
+      background: var(--off-white);
+      border-top: 1px solid var(--border);
+      padding: 20px;
+    }
+    .write-review-section h4 { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+
+    /* ── Related Products ── */
+    .related-section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .related-section h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--amazon-orange);
+      padding-bottom: 8px;
+      display: inline-block;
+    }
+
+    /* ── Loading / Error ── */
+    #product-loading { text-align: center; padding: 80px; }
+    #product-error   { text-align: center; padding: 60px; color: var(--amazon-red); }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════ HEADER ════════════════ -->
+  <header class="header">
+    <div class="header-top">
+      <a href="index.html" class="logo">Shop<span>Ex</span></a>
+
+      <div class="search-bar">
+        <select class="search-category" id="search-cat">
+          <option>All</option>
+          <option>Electronics</option>
+          <option>Clothing</option>
+          <option>Books</option>
+          <option>Kitchen</option>
+          <option>Footwear</option>
+        </select>
+        <input class="search-input" type="text" id="search-input"
+               placeholder="Search ShopEx"
+               onkeydown="if(event.key==='Enter') doSearch()" />
+        <button class="search-btn" onclick="doSearch()">🔍</button>
+      </div>
+
+      <div class="header-right">
+        <div style="position:relative">
+          <button class="header-btn" id="header-account-btn" onclick="toggleAccountDropdown()">
+            <span class="label">Hello, sign in</span>
+            <span class="value">Account ▾</span>
+          </button>
+          <div id="account-dropdown" class="hidden" style="
+            position:absolute;top:calc(100% + 6px);right:0;
+            background:white;border:1px solid var(--border);
+            border-radius:var(--radius);min-width:200px;
+            box-shadow:0 4px 16px rgba(0,0,0,.15);z-index:999;padding:8px 0;">
+            <div style="padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-sub)">
+              My Account
+            </div>
+            <a href="customer.html" style="display:block;padding:9px 16px;font-size:13px;color:var(--text-main);text-decoration:none"
+               onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">👤 Profile</a>
+            <a href="customer.html?tab=orders" style="display:block;padding:9px 16px;font-size:13px;color:var(--text-main);text-decoration:none"
+               onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">📦 My Orders</a>
+            <a href="customer.html?tab=wishlist" style="display:block;padding:9px 16px;font-size:13px;color:var(--text-main);text-decoration:none"
+               onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">❤️ Wishlist</a>
+            <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px">
+              <button onclick="AuthFlow.logout()" style="
+                display:block;width:100%;padding:9px 16px;font-size:13px;
+                color:var(--amazon-red);background:none;border:none;
+                text-align:left;cursor:pointer;font-family:var(--font-main)"
+                onmouseover="this.style.background='var(--off-white)'" onmouseout="this.style.background=''">
+                🚪 Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <a href="customer.html?tab=cart" class="header-btn cart-btn">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-count hidden">0</span>
+          <span class="value">Cart</span>
+        </a>
+      </div>
+    </div>
+
+    <nav class="header-sub">
+      <div class="header-sub-inner">
+        <a href="index.html" class="sub-nav-link">🏠 Home</a>
+        <a href="index.html?cat=Electronics" class="sub-nav-link">Electronics</a>
+        <a href="index.html?cat=Clothing" class="sub-nav-link">Clothing</a>
+        <a href="index.html?cat=Books" class="sub-nav-link">Books</a>
+        <a href="index.html?cat=Kitchen" class="sub-nav-link">Kitchen</a>
+        <a href="index.html?cat=Footwear" class="sub-nav-link">Footwear</a>
+        <a href="customer.html?tab=orders" class="sub-nav-link">📦 Orders</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ════════════════ MAIN ════════════════ -->
+  <main class="product-page">
+
+    <!-- Loading -->
+    <div id="product-loading">
+      <div class="spinner"></div>
+      <p>Loading product…</p>
+    </div>
+
+    <!-- Error -->
+    <div id="product-error" class="hidden">
+      <div style="font-size:48px;margin-bottom:12px">😕</div>
+      <h2>Product not found</h2>
+      <p style="color:var(--text-sub);margin:8px 0 20px">The product you're looking for doesn't exist or was removed.</p>
+      <a href="index.html" class="btn btn-primary">← Back to Shopping</a>
+    </div>
+
+    <!-- Product content -->
+    <div id="product-content" class="hidden">
+
+      <!-- Breadcrumb -->
+      <div class="breadcrumb" id="breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span id="bc-cat">Category</span>
+        <span class="breadcrumb-sep">›</span>
+        <span id="bc-name">Product</span>
+      </div>
+
+      <!-- ── Product Top ── -->
+      <div class="product-top">
+
+        <!-- Gallery -->
+        <div class="img-col">
+          <div class="img-gallery">
+            <div class="img-thumbs" id="img-thumbs"></div>
+            <div class="img-main-wrap">
+              <img class="img-main" id="img-main" src="" alt="Product Image" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="product-info-col">
+          <div class="product-brand" id="p-brand"></div>
+          <h1 class="product-title" id="p-title"></h1>
+
+          <div class="product-rating-row">
+            <span class="product-stars" id="p-stars"></span>
+            <a class="rating-count" id="p-review-count" href="#reviews-tab" onclick="switchTab('reviews')"></a>
+            <span id="p-instock-badge"></span>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="product-price-block">
+            <div class="price-was" id="p-was"></div>
+            <div class="price-now" id="p-price"></div>
+            <div class="price-save" id="p-save"></div>
+          </div>
+
+          <div class="stock-status" id="p-stock-status"></div>
+
+          <div class="delivery-box">
+            🚚 <strong>FREE Delivery</strong> on orders above ₹500 &nbsp;|&nbsp;
+            📦 Estimated delivery: <strong id="p-delivery">3–5 business days</strong>
+          </div>
+
+          <ul class="product-specs-summary" id="p-specs-quick"></ul>
+        </div>
+
+        <!-- Buy Box -->
+        <div class="product-buy-box">
+          <div class="buy-box-card">
+            <div class="buy-box-price" id="bb-price"></div>
+            <div class="buy-box-stock" id="bb-stock"></div>
+
+            <div class="divider" style="margin:10px 0"></div>
+
+            <div class="buy-box-row">
+              <label>Qty:</label>
+              <select class="qty-select" id="qty-select">
+                <option>1</option><option>2</option><option>3</option>
+                <option>4</option><option>5</option><option>6</option>
+                <option>7</option><option>8</option><option>9</option><option>10</option>
+              </select>
+            </div>
+
+            <div class="buy-box-btns" id="buy-box-btns">
+              <button class="btn btn-add-cart" id="btn-add-cart" onclick="addToCart()">
+                🛒 Add to Cart
+              </button>
+              <button class="btn btn-buy-now" id="btn-buy-now" onclick="buyNow()">
+                ⚡ Buy Now
+              </button>
+              <button class="btn btn-danger" id="btn-wishlist" onclick="toggleWishlist()" style="margin-top:4px">
+                🤍 Add to Wishlist
+              </button>
+            </div>
+
+            <div class="secure-note">
+              🔒 Secure transaction<br>
+              Ships from and sold by <strong>ShopEx</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tabs: Description / Specs / Reviews ── -->
+      <div class="product-tabs-section" id="reviews-tab">
+        <div class="tabs" style="padding:0 4px">
+          <button class="tab active" onclick="switchTab('description')">Description</button>
+          <button class="tab" onclick="switchTab('specs')">Specifications</button>
+          <button class="tab" onclick="switchTab('reviews')">Reviews <span id="tab-review-count"></span></button>
+        </div>
+
+        <!-- Description -->
+        <div class="tab-content active" id="tab-description" style="padding:20px">
+          <div class="product-description" id="p-description"></div>
+        </div>
+
+        <!-- Specs -->
+        <div class="tab-content" id="tab-specs" style="padding:20px">
+          <table class="specs-table" id="p-specs-table"><tbody id="specs-tbody"></tbody></table>
+        </div>
+
+        <!-- Reviews -->
+        <div class="tab-content" id="tab-reviews">
+          <!-- Summary -->
+          <div class="reviews-summary" id="reviews-summary">
+            <div class="reviews-big-rating">
+              <div class="big-number" id="r-avg">0</div>
+              <div class="big-stars" id="r-stars">☆☆☆☆☆</div>
+              <div class="big-sub" id="r-count">0 reviews</div>
+            </div>
+            <div class="rating-bars" id="r-bars"></div>
+          </div>
+
+          <div style="padding:0 20px 8px;border-top:1px solid var(--border)">
+            <div id="reviews-list"></div>
+            <div id="reviews-loading" class="text-center" style="padding:20px;color:var(--text-sub)">
+              <div class="spinner"></div>
+            </div>
+            <div id="reviews-empty" class="hidden" style="padding:20px;color:var(--text-sub);text-align:center">
+              No reviews yet. Be the first to review this product!
+            </div>
+          </div>
+
+          <!-- Write Review -->
+          <div class="write-review-section">
+            <h4>✍️ Write a Customer Review</h4>
+            <div id="review-login-prompt" class="hidden">
+              <div class="alert alert-info">
+                <a href="customer-login.html">Sign in</a> to write a review.
+              </div>
+            </div>
+            <div id="review-already" class="hidden">
+              <div class="alert alert-success">✅ You've already reviewed this product.</div>
+            </div>
+            <div id="review-form">
+              <div class="form-group">
+                <label class="form-label">Your Rating</label>
+                <div class="star-rating" id="star-rating">
+                  <span class="star" data-v="1" onclick="setRating(1)" onmouseover="hoverRating(1)" onmouseout="unhoverRating()">★</span>
+                  <span class="star" data-v="2" onclick="setRating(2)" onmouseover="hoverRating(2)" onmouseout="unhoverRating()">★</span>
+                  <span class="star" data-v="3" onclick="setRating(3)" onmouseover="hoverRating(3)" onmouseout="unhoverRating()">★</span>
+                  <span class="star" data-v="4" onclick="setRating(4)" onmouseover="hoverRating(4)" onmouseout="unhoverRating()">★</span>
+                  <span class="star" data-v="5" onclick="setRating(5)" onmouseover="hoverRating(5)" onmouseout="unhoverRating()">★</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Your Review</label>
+                <textarea class="form-textarea" id="review-comment" placeholder="Share your experience with this product…" rows="4"></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Related Products ── -->
+      <div class="related-section" id="related-section">
+        <h3>Customers Also Viewed</h3>
+        <div class="products-grid" id="related-grid"></div>
+      </div>
+
+    </div><!-- /product-content -->
+  </main>
+
+  <!-- ════════════════ FOOTER ════════════════ -->
+  <footer class="footer">
+    <div class="footer-back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top</div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Get to Know Us</h4>
+        <a href="#">About ShopEx</a>
+        <a href="#">Careers</a>
+        <a href="#">Press Releases</a>
+      </div>
+      <div class="footer-col">
+        <h4>Let Us Help You</h4>
+        <a href="customer.html?tab=orders">Your Orders</a>
+        <a href="#">Returns &amp; Replacements</a>
+        <a href="#">Help</a>
+      </div>
+      <div class="footer-col">
+        <h4>Make Money with Us</h4>
+        <a href="#">Sell on ShopEx</a>
+        <a href="#">Advertise Your Products</a>
+      </div>
+      <div class="footer-col">
+        <h4>ShopEx Payment</h4>
+        <a href="#">Payment Methods</a>
+        <a href="#">ShopEx Gift Cards</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 ShopEx.com, Inc. or its affiliates</div>
+  </footer>
+
+  <div id="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    // ── State ──
+    let product      = null;
+    let allProducts  = [];
+    let inWishlist   = false;
+    let selectedRating = 0;
+    let images = [];
+
+    // ── Init ──
+    async function init() {
+      UI.updateHeader();
+      const params    = new URLSearchParams(location.search);
+      const productId = params.get('id');
+      if (!productId) { showError(); return; }
+
+      try {
+        UI.showLoading();
+        [product, allProducts] = await Promise.all([
+          ProductAPI.get(productId),
+          ProductAPI.getAll(),
+        ]);
+        if (!product) { showError(); return; }
+
+        renderProduct();
+        await Promise.all([loadReviews(), loadWishlistStatus()]);
+      } catch (e) {
+        showError();
+        console.error(e);
+      } finally {
+        UI.hideLoading();
+      }
+
+      // Cart badge
+      try {
+        const items = await CartAPI.get();
+        CartAPI.updateBadge(items);
+      } catch {}
+
+      // Review form auth state
+      if (!Auth.isLoggedIn()) {
+        document.getElementById('review-login-prompt').classList.remove('hidden');
+        document.getElementById('review-form').classList.add('hidden');
+      } else {
+        const has = await ReviewAPI.hasReviewed(product.id);
+        if (has) {
+          document.getElementById('review-already').classList.remove('hidden');
+          document.getElementById('review-form').classList.add('hidden');
+        }
+      }
+    }
+
+    function showError() {
+      document.getElementById('product-loading').classList.add('hidden');
+      document.getElementById('product-error').classList.remove('hidden');
+    }
+
+    // ── Render Product ──
+    function renderProduct() {
+      document.title = `${product.name} | ShopEx`;
+
+      document.getElementById('product-loading').classList.add('hidden');
+      document.getElementById('product-content').classList.remove('hidden');
+
+      // Breadcrumb
+      document.getElementById('bc-cat').textContent  = product.category || 'Products';
+      document.getElementById('bc-name').textContent = UI.truncate(product.name, 40);
+      document.getElementById('bc-cat').onclick = () => {
+        location.href = `index.html?cat=${encodeURIComponent(product.category)}`;
+      };
+
+      // Images
+      images = product.images?.length
+        ? product.images
+        : [product.imageUrl || 'https://placehold.co/400x400?text=No+Image'];
+      renderGallery(images);
+
+      // Brand
+      document.getElementById('p-brand').textContent = product.brand || '';
+
+      // Title
+      document.getElementById('p-title').textContent = product.name;
+
+      // Rating
+      const rating = parseFloat(product.ratings) || 0;
+      const count  = parseInt(product.reviewCount) || 0;
+      document.getElementById('p-stars').textContent = UI.stars(rating);
+      document.getElementById('p-review-count').textContent = `${count} rating${count !== 1 ? 's' : ''}`;
+
+      // Stock badge
+      const inStock = (product.stock || 0) > 0;
+      document.getElementById('p-instock-badge').innerHTML =
+        inStock ? '<span class="badge badge-instock">In Stock</span>' : '<span class="badge badge-outstock">Out of Stock</span>';
+
+      // Price
+      const price = parseFloat(product.price) || 0;
+      const orig  = parseFloat(product.originalPrice) || 0;
+      if (orig && orig > price) {
+        document.getElementById('p-was').textContent = `M.R.P.: ₹${orig.toLocaleString('en-IN')}`;
+        const disc = Math.round((1 - price / orig) * 100);
+        document.getElementById('p-save').textContent = `You save: ₹${(orig - price).toLocaleString('en-IN')} (${disc}%)`;
+      }
+      document.getElementById('p-price').innerHTML =
+        `<sup>₹</sup>${Math.floor(price).toLocaleString('en-IN')}<sup style="font-size:14px">.${String(Math.round(price % 1 * 100)).padStart(2,'0')}</sup>`;
+
+      // Stock status
+      const ss = document.getElementById('p-stock-status');
+      ss.textContent = inStock ? `In Stock (${product.stock} available)` : 'Currently Out of Stock';
+      ss.className   = `stock-status ${inStock ? 'in' : 'out'}`;
+
+      // Delivery estimate
+      const est = new Date();
+      est.setDate(est.getDate() + 4);
+      document.getElementById('p-delivery').textContent =
+        est.toLocaleDateString('en-IN', { weekday: 'long', month: 'short', day: 'numeric' });
+
+      // Specs quick summary (first 4)
+      const specs = product.specs || {};
+      const specKeys = Object.keys(specs).slice(0, 4);
+      document.getElementById('p-specs-quick').innerHTML =
+        specKeys.map(k => `<li><strong>${k}:</strong> ${specs[k]}</li>`).join('') || '';
+
+      // Buy box
+      document.getElementById('bb-price').innerHTML =
+        `₹${price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+      const bbStock = document.getElementById('bb-stock');
+      bbStock.textContent = inStock ? 'In Stock' : 'Out of Stock';
+      bbStock.className   = `buy-box-stock ${inStock ? '' : 'out'}`;
+
+      if (!inStock) {
+        document.getElementById('btn-add-cart').disabled = true;
+        document.getElementById('btn-buy-now').disabled  = true;
+      }
+
+      // Description
+      document.getElementById('p-description').innerHTML =
+        `<p>${(product.description || 'No description available.').replace(/\n/g, '</p><p>')}</p>`;
+
+      // Specs table
+      const tbody = document.getElementById('specs-tbody');
+      if (Object.keys(specs).length) {
+        tbody.innerHTML = Object.entries(specs)
+          .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+      } else {
+        tbody.innerHTML = '<tr><td colspan="2" style="color:var(--text-sub)">No specifications available.</td></tr>';
+      }
+
+      // Related
+      renderRelated();
+    }
+
+    function renderGallery(imgs) {
+      const main   = document.getElementById('img-main');
+      const thumbs = document.getElementById('img-thumbs');
+      main.src = imgs[0];
+      if (imgs.length <= 1) {
+        thumbs.style.display = 'none';
+      } else {
+        thumbs.innerHTML = imgs.map((src, i) =>
+          `<img class="img-thumb ${i === 0 ? 'active' : ''}" src="${src}"
+                alt="Thumbnail ${i+1}" onclick="switchImage(${i})" />`
+        ).join('');
+      }
+    }
+
+    function switchImage(idx) {
+      const main = document.getElementById('img-main');
+      main.style.opacity = '0';
+      setTimeout(() => {
+        main.src = images[idx];
+        main.style.opacity = '1';
+      }, 150);
+      document.querySelectorAll('.img-thumb').forEach((t, i) =>
+        t.classList.toggle('active', i === idx));
+    }
+
+    function renderRelated() {
+      const related = allProducts
+        .filter(p => p.id !== product.id && p.category === product.category)
+        .slice(0, 8);
+      const grid = document.getElementById('related-grid');
+      if (!related.length) {
+        document.getElementById('related-section').classList.add('hidden');
+        return;
+      }
+      grid.innerHTML = related.map(p => UI.productCard(p)).join('');
+    }
+
+    // ── Reviews ──
+    async function loadReviews() {
+      const listEl   = document.getElementById('reviews-list');
+      const loadEl   = document.getElementById('reviews-loading');
+      const emptyEl  = document.getElementById('reviews-empty');
+
+      try {
+        const reviews = await ReviewAPI.getForProduct(product.id);
+        loadEl.classList.add('hidden');
+
+        // Tab count
+        document.getElementById('tab-review-count').textContent =
+          reviews.length ? `(${reviews.length})` : '';
+
+        if (!reviews.length) {
+          emptyEl.classList.remove('hidden');
+          renderReviewsSummary([], 0);
+          return;
+        }
+
+        const avg = reviews.reduce((s, r) => s + r.rating, 0) / reviews.length;
+        renderReviewsSummary(reviews, avg);
+
+        listEl.innerHTML = reviews.map(r => `
+          <div class="review-card">
+            <div class="review-header">
+              <div class="reviewer-avatar">${(r.userName || 'U')[0].toUpperCase()}</div>
+              <div>
+                <div class="reviewer-name">${r.userName || 'Anonymous'}</div>
+                <div class="review-date">${UI.formatDate(r.createdAt)}</div>
+              </div>
+              <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+            </div>
+            <div class="review-body">${r.comment || ''}</div>
+          </div>`).join('');
+      } catch {
+        loadEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+      }
+    }
+
+    function renderReviewsSummary(reviews, avg) {
+      document.getElementById('r-avg').textContent   = avg.toFixed(1);
+      document.getElementById('r-stars').textContent = UI.stars(avg);
+      document.getElementById('r-count').textContent = `${reviews.length} global rating${reviews.length !== 1 ? 's' : ''}`;
+
+      const bars = document.getElementById('r-bars');
+      const counts = [5,4,3,2,1].map(star => reviews.filter(r => r.rating === star).length);
+      bars.innerHTML = [5,4,3,2,1].map((star, i) => {
+        const pct = reviews.length ? Math.round(counts[i] / reviews.length * 100) : 0;
+        return `
+          <div class="rating-bar-row">
+            <span style="width:36px;color:var(--amazon-link);font-size:12px">${star} star</span>
+            <div class="rating-bar"><div class="rating-bar-fill" style="width:${pct}%"></div></div>
+            <span style="width:28px;font-size:12px;color:var(--amazon-link)">${pct}%</span>
+          </div>`;
+      }).join('');
+    }
+
+    // ── Write Review ──
+    function setRating(v) {
+      selectedRating = v;
+      document.querySelectorAll('#star-rating .star').forEach((s, i) =>
+        s.classList.toggle('active', i < v));
+    }
+    function hoverRating(v) {
+      document.querySelectorAll('#star-rating .star').forEach((s, i) =>
+        s.classList.toggle('hover', i < v));
+    }
+    function unhoverRating() {
+      document.querySelectorAll('#star-rating .star').forEach(s => s.classList.remove('hover'));
+    }
+
+    async function submitReview() {
+      if (!Auth.isLoggedIn()) {
+        Guards.requireLoginForAction(location.href);
+        return;
+      }
+      if (!selectedRating) { UI.toast('Please select a star rating', 'warning'); return; }
+      const comment = document.getElementById('review-comment').value.trim();
+      if (!comment) { UI.toast('Please write a review comment', 'warning'); return; }
+
+      try {
+        UI.showLoading();
+        await ReviewAPI.add(product.id, selectedRating, comment);
+        UI.toast('Review submitted! Thank you.', 'success');
+        document.getElementById('review-form').classList.add('hidden');
+        document.getElementById('review-already').classList.remove('hidden');
+        await loadReviews();
+      } catch (e) {
+        UI.toast(e.message || 'Failed to submit review', 'error');
+      } finally {
+        UI.hideLoading();
+      }
+    }
+
+    // ── Wishlist ──
+    async function loadWishlistStatus() {
+      if (!Auth.isLoggedIn()) return;
+      inWishlist = await WishlistAPI.has(product.id);
+      updateWishlistBtn();
+    }
+
+    function updateWishlistBtn() {
+      const btn = document.getElementById('btn-wishlist');
+      btn.textContent = inWishlist ? '❤️ In Wishlist' : '🤍 Add to Wishlist';
+      btn.style.color = inWishlist ? 'var(--amazon-red)' : '';
+    }
+
+    async function toggleWishlist() {
+      if (!Guards.requireLoginForAction(location.href)) return;
+      try {
+        const added = await WishlistAPI.toggle(product);
+        inWishlist  = added;
+        updateWishlistBtn();
+        UI.toast(added ? '❤️ Added to Wishlist' : 'Removed from Wishlist',
+                 added ? 'success' : 'info');
+      } catch (e) {
+        UI.toast(e.message || 'Failed to update wishlist', 'error');
+      }
+    }
+
+    // ── Cart ──
+    async function addToCart() {
+      if (!Guards.requireLoginForAction(location.href)) return;
+      try {
+        UI.showLoading();
+        const qty = parseInt(document.getElementById('qty-select').value);
+        for (let i = 0; i < qty; i++) await CartAPI.add(product, 1);
+        UI.toast(`${UI.truncate(product.name, 30)} added to cart!`, 'success');
+        const items = await CartAPI.get();
+        CartAPI.updateBadge(items);
+      } catch (e) {
+        UI.toast(e.message || 'Failed to add to cart', 'error');
+      } finally {
+        UI.hideLoading();
+      }
+    }
+
+    async function buyNow() {
+      if (!Guards.requireLoginForAction(location.href)) return;
+      await addToCart();
+      location.href = 'checkout.html';
+    }
+
+    // ── Tab Switch ──
+    function switchTab(id) {
+      document.querySelectorAll('.tab').forEach((t, i) => {
+        const ids = ['description', 'specs', 'reviews'];
+        t.classList.toggle('active', ids[i] === id);
+      });
+      document.querySelectorAll('.tab-content').forEach(tc =>
+        tc.classList.remove('active'));
+      document.getElementById(`tab-${id}`)?.classList.add('active');
+    }
+
+    function doSearch() {
+      const q = document.getElementById('search-input').value.trim();
+      if (q) location.href = `index.html?q=${encodeURIComponent(q)}`;
+      else location.href = 'index.html';
+    }
+
+    init();
+  </script>
+</body>
+</html>
